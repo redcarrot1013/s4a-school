@@ -74,6 +74,15 @@ body {
 .tab[aria-current="page"] { background: #fff; font-weight: 700; transform: translateX(6px); }
 .tab:focus-visible { outline: 3px solid #8a6fd1; outline-offset: 2px; }
 
+/* 새 글 숫자 (빨간 동그라미) */
+.tab { position: relative; }
+.badge-new {
+  position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #ff5c8a; color: #fff; font-size: 11px; font-weight: 700; line-height: 1;
+  border: 2px solid var(--line); border-radius: 10px; animation: jelly 1.8s ease-in-out infinite;
+}
+
 /* ---------- 학교 화면 ---------- */
 .stage { position: relative; line-height: 0; border: 2px solid var(--line); overflow: hidden; }
 .stage canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; cursor: pointer; }
@@ -208,6 +217,6 @@ button.pix.primary { background: var(--pink); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sign, .picker-list canvas, .toast, .picker-card, .modal-win.pop, .drink-grid canvas { animation: none; }
+  .sign, .badge-new, .picker-list canvas, .toast, .picker-card, .modal-win.pop, .drink-grid canvas { animation: none; }
   .fade { transition: none; }
 }

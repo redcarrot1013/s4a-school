@@ -10,11 +10,11 @@
     yard: { title: 'S4A 운동장', help: '현관문을 누르면 건물로 들어가요',
       signs: [['S4A 학교', 'pink', 50, 9], ['현관 → 복도', 'yellow', 50, 16], ['운동장', 'mint', 50, 61], ['S4A 교문', '', 42, 83]] },
     hall: { title: '1층 복도', help: '왼쪽은 행정실, 오른쪽은 S4A 카페예요',
-      signs: [['행정실', 'mint', 19, 7], ['S4A 카페', 'pink', 81, 7], ['현관 ↓ 운동장', 'yellow', 36, 98]] },
+      signs: [['행정실', 'mint', 19, 7], ['📌 공지사항', 'yellow', 50, 7, 'notice'], ['S4A 카페', 'pink', 81, 7, 'guestbook'], ['현관 ↓ 운동장', 'yellow', 36, 98]] },
     office: { title: '행정실', help: '계약 서랍과 증명서 창구를 눌러 보세요',
       signs: [['계약 서랍', 'yellow', 67, 13], ['증명서 창구', 'mint', 88, 32], ['↓ 복도', '', 38, 98]] },
     cafe: { title: 'S4A 카페', help: '카운터에서 음료를 고르고 방명록을 남겨요',
-      signs: [['방명록', 'yellow', 14, 23], ['주문하기', 'pink', 50, 21], ['↓ 복도', '', 38, 98]] }
+      signs: [['방명록', 'yellow', 14, 23, 'guestbook'], ['주문하기', 'pink', 50, 21], ['↓ 복도', '', 38, 98]] }
   };
   let place = 'yard';
   let character = null;
@@ -26,6 +26,7 @@
       if (id === 'contract' || id === 'cert') ui.openOffice(id);
       else if (id === 'counter') ui.openMenu();
       else if (id === 'board') ui.openBoard();
+      else if (id === 'notice') ui.openNotices();
     }
   });
   ui.setCharacterGetter(() => character);
@@ -45,8 +46,9 @@
     $('scene-title').textContent = p.title;
     $('scene-help').textContent = p.help;
     const box = $('signs'); box.textContent = '';
-    p.signs.forEach(([text, color, x, y]) => {
+    p.signs.forEach(([text, color, x, y, badge]) => {
       const s = document.createElement('div');
+      if (badge) s.dataset.badge = badge;
       s.className = 'sign ' + color; s.textContent = text;
       s.style.left = x + '%'; s.style.top = y + '%';
       box.appendChild(s);
@@ -54,7 +56,25 @@
     document.querySelectorAll('[data-go]').forEach((b) => {
       if (b.dataset.go === to) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    updateBadges();
   }
+
+  // ---------- 새 글 표시 (공지사항 → 복도 탭, 방명록 → 카페 탭) ----------
+  const TAB_BADGE = { hall: 'notice', cafe: 'guestbook' };
+  function setBadge(host, n, label) {
+    let b = host.querySelector('.badge-new');
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'badge-new'; host.appendChild(b); }
+    b.textContent = n > 99 ? '99+' : String(n);
+    b.setAttribute('aria-label', `새 ${label} ${n}개`);
+  }
+  function updateBadges() {
+    const NAME = { notice: '공지', guestbook: '방명록' };
+    document.querySelectorAll('[data-go]').forEach((t) => { const k = TAB_BADGE[t.dataset.go]; if (k) setBadge(t, ui.newCount(k), NAME[k]); });
+    document.querySelectorAll('#signs [data-badge]').forEach((s) => setBadge(s, ui.newCount(s.dataset.badge), NAME[s.dataset.badge]));
+  }
+  ui.onBadges(updateBadges);
+  setInterval(updateBadges, 60000);
   let moving = false;
   function go(to, from) {
     if (moving || !PLACES[to]) return;

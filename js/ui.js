@@ -137,6 +137,81 @@
     openModal(`☕ ${drink.name} 한 잔 하며 방명록 쓰기`, form);
   }
 
+  // ---------- 새 글 표시: 마지막으로 본 뒤에 올라온 글 수 ----------
+  const SEEN_KEY = 's4a-seen';
+  let onBadges = () => {};
+  function seen() { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) { return {}; } }
+  function newCount(kind) {
+    const since = seen()[kind] || '';
+    return (kind === 'notice' ? notices.list() : gb.list()).filter((e) => e.at > since).length;
+  }
+  function markSeen(kind) {
+    const s = seen(); s[kind] = new Date().toISOString();
+    localStorage.setItem(SEEN_KEY, JSON.stringify(s)); onBadges();
+  }
+
+  // ---------- 복도: 공지사항 (관리자만 글쓰기) ----------
+  // 4단계 전까지는 관리자 비밀번호를 이 컴퓨터에서 처음 쓸 때 정해요. 4단계부터는 구글 시트 "설정"에서 관리해요.
+  const NOTICE_KEY = 's4a-notices', ADMIN_KEY = 's4a-admin-pw';
+  const notices = {
+    list() { try { return JSON.parse(localStorage.getItem(NOTICE_KEY)) || []; } catch (e) { return []; } },
+    save(all) { localStorage.setItem(NOTICE_KEY, JSON.stringify(all)); }
+  };
+  let adminOk = false; // 이 창을 연 동안만 관리자 상태 유지
+  function openNotices() {
+    const all = notices.list();
+    const list = el('ul', { class: 'gb-list notice-list' });
+    if (!all.length) list.appendChild(el('li', { class: 'empty', text: '아직 공지가 없어요.' }));
+    all.forEach((n) => {
+      const li = el('li', {}, el('div', { class: 'gb-text' },
+        el('div', { class: 'gb-who' }, el('b', { text: n.title }), el('span', { class: 'muted', text: ` ${when(n.at)}` })),
+        el('p', { text: n.body })));
+      if (adminOk) li.appendChild(el('button', { class: 'pix small', type: 'button', 'aria-label': '이 공지 지우기', text: '🗑',
+        onclick: () => { notices.save(notices.list().filter((x) => x.id !== n.id)); toast('공지를 지웠어요'); onBadges(); openNotices(); } }));
+      list.appendChild(li);
+    });
+    const tools = el('div', { class: 'row' });
+    if (adminOk) tools.appendChild(el('button', { class: 'pix primary', type: 'button', text: '✏️ 공지 쓰기', onclick: openNoticeForm }));
+    else tools.appendChild(el('button', { class: 'pix', type: 'button', text: '🔑 관리자 글쓰기', onclick: openAdminLogin }));
+    openModal(`📌 공지사항 (${all.length})`, el('div', {}, list, tools));
+    markSeen('notice');
+  }
+  function openAdminLogin() {
+    const first = !localStorage.getItem(ADMIN_KEY);
+    const pw = el('input', { id: 'ad-pw', type: 'password', required: '', minlength: '4', autocomplete: 'off' });
+    const msg = el('p', { class: 'muted', text: first ? '처음이라 관리자 비밀번호를 새로 정해요. (4단계부터는 구글 시트에서 관리해요)' : '관리자 비밀번호를 넣어 주세요.' });
+    const form = el('form', { class: 'gb-form' }, msg,
+      el('div', { class: 'field' }, el('label', { for: 'ad-pw', text: first ? '새 관리자 비밀번호 (4자 이상)' : '관리자 비밀번호' }), pw),
+      el('div', { class: 'row' },
+        el('button', { class: 'pix', type: 'button', text: '← 공지 목록', onclick: openNotices }),
+        el('button', { class: 'pix primary', type: 'submit', text: '확인' })));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const h = await hash('admin:' + pw.value);
+      if (first) localStorage.setItem(ADMIN_KEY, h);
+      if (localStorage.getItem(ADMIN_KEY) === h) { adminOk = true; toast('관리자로 들어왔어요 🔑'); openNoticeForm(); }
+      else { pw.value = ''; msg.textContent = '비밀번호가 달라요. 다시 넣어 주세요.'; pw.focus(); }
+    });
+    openModal('🔑 관리자 확인', form);
+  }
+  function openNoticeForm() {
+    const title = el('input', { id: 'nt-title', type: 'text', maxlength: '40', required: '' });
+    const body = el('textarea', { id: 'nt-body', maxlength: '1000', rows: '5', required: '' });
+    const form = el('form', { class: 'gb-form' },
+      el('div', { class: 'field' }, el('label', { for: 'nt-title', text: '제목' }), title),
+      el('div', { class: 'field' }, el('label', { for: 'nt-body', text: '내용' }), body),
+      el('div', { class: 'row' },
+        el('button', { class: 'pix', type: 'button', text: '← 공지 목록', onclick: openNotices }),
+        el('button', { class: 'pix primary', type: 'submit', text: '공지 올리기 📌' })));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const all = notices.list();
+      all.unshift({ id: Date.now().toString(36), title: title.value.trim(), body: body.value.trim(), at: new Date().toISOString() });
+      notices.save(all); toast('📌 공지를 올렸어요!'); openNotices();
+    });
+    openModal('✏️ 공지 쓰기', form);
+  }
+
   // ---------- 카페: 방명록 게시판 ----------
   function who(e) {
     const job = e.job === '외부업체' && e.jobText ? `외부업체(${e.jobText})` : e.job === '비밀' ? '비밀 🤫' : e.job;
@@ -176,10 +251,12 @@
       el('p', { class: 'muted', text: '지금은 이 컴퓨터에만 저장돼요. 4단계에서 구글 시트로 연결하면 모두가 함께 봐요.' }),
       list,
       el('div', { class: 'row' }, el('button', { class: 'pix primary', type: 'button', onclick: openMenu, text: '☕ 음료 고르고 방명록 쓰기' }))));
+    markSeen('guestbook');
   }
 
   window.S4A.ui = {
-    toast, openModal, closeModal, setupModal, openOffice, openMenu, openBoard,
+    toast, openModal, closeModal, setupModal, openOffice, openMenu, openBoard, openNotices, newCount,
+    onBadges(fn) { onBadges = fn; },
     setCharacterGetter(fn) { getCharacter = fn; }
   };
 })();

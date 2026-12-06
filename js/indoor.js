@@ -188,7 +188,7 @@
       solid: [{ x: 18, y: 112, w: 26, h: 14 }, { x: 438, y: 112, w: 26, h: 14 }, { x: 284, y: 94, w: 68, h: 10 }],
       doors: [{ x: 70, w: 42, to: 'office' }, { x: 368, w: 42, to: 'cafe' }],
       spawn: { yard: { x: 240, y: 278 }, office: { x: 91, y: 108 }, cafe: { x: 389, y: 108 } },
-      interact: [],
+      interact: [{ id: 'notice', label: '공지사항', rect: { x: 190, y: 12, w: 100, h: 52 }, stand: { x: 240, y: 112 } }],
       lamps: [{ x: 120, y: 130 }, { x: 240, y: 130 }, { x: 360, y: 130 }]
     },
     office: {

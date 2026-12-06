@@ -1,4 +1,4 @@
-// 배경음악: 브라우저가 직접 만드는 8비트 음악 (시간대별 곡 + 비 오면 빗소리)
+// 배경음악: 브라우저가 직접 만드는 8비트 음악 (시간대별 곡 + 비 오면 창문 두드리는 빗방울)
 (function () {
   // 음 높이는 MIDI 번호 (60 = 도), 0 = 쉼표. 한 칸 = 8분음표, 32칸 반복
   const SONGS = {
@@ -25,14 +25,34 @@
     if (ac) return;
     ac = new (window.AudioContext || window.webkitAudioContext)();
     master = ac.createGain(); master.gain.value = volume * 0.35; master.connect(ac.destination);
-    // 빗소리: 잡음을 부드럽게 걸러서 '쏴아' 소리로
-    const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
-    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300;
-    rainGain = ac.createGain(); rainGain.gain.value = 0;
-    src.connect(lp); lp.connect(hp); hp.connect(rainGain); rainGain.connect(master); src.start();
+    // 빗방울: 왼쪽·오른쪽 창문에서 번갈아 들리게
+    rainGain = ac.createGain(); rainGain.gain.value = 1; rainGain.connect(master);
+  }
+  // 창문을 '또독' 두드리는 빗방울 한 방울: 높은 음이 아주 짧게 '톡' 하고 떨어져요
+  function drop(t, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    const f = 1500 + Math.random() * 1700;
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(f * 0.55, t + 0.05);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + 0.07);
+    let out = g;
+    if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.random() * 1.6 - 0.8; g.connect(p); out = p; }
+    o.connect(g); out.connect(rainGain); o.start(t); o.stop(t + 0.09);
+  }
+  let nextDrop = 0;
+  function scheduleRain() {
+    const rate = weather === 'storm' ? 7 : weather === 'rain' ? 3 : 0; // 1초에 몇 방울
+    if (!rate) { nextDrop = ac.currentTime; return; }
+    if (nextDrop < ac.currentTime) nextDrop = ac.currentTime + Math.random() * 0.3;
+    while (nextDrop < ac.currentTime + 0.2) {
+      const vol = 0.05 + Math.random() * 0.07;
+      drop(nextDrop, vol);
+      if (Math.random() < 0.45) drop(nextDrop + 0.06 + Math.random() * 0.05, vol * 0.7); // 또-독
+      nextDrop += (0.3 + Math.random() * 1.4) / rate;
+    }
   }
   function note(m, t, dur, type, vol) {
     if (!m) return;
@@ -45,19 +65,16 @@
   }
   function schedule() {
     const song = SONGS[phase], beat = 60 / song.bpm / 2;
-    const quiet = weather === 'rain' || weather === 'storm' ? 0.6 : 1; // 비 오면 음악은 살짝 작게
+    const quiet = weather === 'rain' || weather === 'storm' ? 0.8 : 1; // 비 오면 음악은 살짝 작게
     while (nextAt < ac.currentTime + 0.2) {
       const i = step % song.mel.length;
       note(song.mel[i], nextAt, beat * 0.9, song.lead, 0.13 * quiet);
       if (i % 2 === 0) note(song.bass[(i / 2) % song.bass.length], nextAt, beat * 1.8, 'triangle', 0.22 * quiet);
       nextAt += beat; step++;
     }
+    scheduleRain();
   }
-  function applyRain() {
-    if (!rainGain) return;
-    const target = weather === 'storm' ? 0.55 : weather === 'rain' ? 0.32 : 0;
-    rainGain.gain.setTargetAtTime(target, ac.currentTime, 0.8);
-  }
+  function applyRain() {}
   function emit() { listeners.forEach((fn) => fn(api.info())); }
 
   const api = {
@@ -81,7 +98,7 @@
       if (changed) emit();
     },
     info() {
-      const rain = weather === 'storm' ? ' + 거센 빗소리' : weather === 'rain' ? ' + 빗소리' : '';
+      const rain = weather === 'storm' ? ' + 후두둑 빗방울' : weather === 'rain' ? ' + 또독또독 빗방울' : '';
       return { playing, title: SONGS[phase].name + rain };
     },
     onChange(fn) { listeners.push(fn); }

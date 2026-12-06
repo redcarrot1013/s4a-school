@@ -86,6 +86,12 @@
 - 행정실 초안은 Claude 조사, 상태 '확인 전' → 행정실 확인 후 '확인 완료'로 바꾸면 표시 사라짐
 - 안내서: 구글시트-연결-안내.md
 
+## 5단계 (GitHub Pages) — 완료
+- 주소: https://redcarrot1013.github.io/s4a-school/
+- 저장소: https://github.com/redcarrot1013/s4a-school (공개). 코드·그림만 공개, 데이터는 구글 시트(입장암호 필요)
+- 고친 뒤 올리기: git push 하면 1~2분 뒤 반영 (Claude가 함)
+- 미리보기 버튼: 주소 뒤 ?preview=1
+
 ## 올리는 곳
 - GitHub Pages (예: s4a-school.github.io). 가입·연결은 단계별 안내, 이후 배포는 Claude
 - 데이터(방명록·행정실·설정·방문자 수)는 구글 시트 + Apps Script

@@ -127,6 +127,16 @@
     const since = seen()[kind] || '';
     return (kind === 'notice' ? store.notices : store.guestbook).filter((e) => e.at > since).length;
   }
+  // 목록 안 NEW 표시: 아직 안 본 글 + 하루 안에 올라온 글 (내가 쓴 글도 하루 동안 NEW)
+  function isFresh(kind) {
+    const since = seen()[kind] || '', day = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    return (e) => e.at > since || e.at > day;
+  }
+  function recentCount(kind) {
+    const f = isFresh(kind);
+    return (kind === 'notice' ? store.notices : store.guestbook).filter(f).length;
+  }
+  const newTag = (on) => (on ? el('span', { class: 'new-tag', text: 'NEW' }) : null);
   function markSeen(kind) {
     const s = seen(); s[kind] = new Date().toISOString();
     localStorage.setItem(SEEN_KEY, JSON.stringify(s)); onBadges();
@@ -140,9 +150,10 @@
     const all = store.notices;
     const list = el('ul', { class: 'gb-list notice-list' });
     if (!all.length) list.appendChild(el('li', { class: 'empty', text: '아직 공지가 없어요.' }));
+    const fresh = isFresh('notice');
     all.forEach((n) => {
-      const li = el('li', {}, el('div', { class: 'gb-text' },
-        el('div', { class: 'gb-who' }, el('b', { text: n.title }), el('span', { class: 'muted', text: ` ${when(n.at)}` })),
+      const li = el('li', { class: fresh(n) ? 'is-new' : '' }, el('div', { class: 'gb-text' },
+        el('div', { class: 'gb-who' }, newTag(fresh(n)), el('b', { text: n.title }), el('span', { class: 'muted', text: ` ${when(n.at)}` })),
         el('p', { text: n.body })));
       if (adminOk()) {
         const b = el('button', { class: 'pix small', type: 'button', 'aria-label': '이 공지 지우기', text: '🗑' });
@@ -206,6 +217,7 @@
     const all = store.guestbook;
     const list = el('ul', { class: 'gb-list' });
     if (!all.length) list.appendChild(el('li', { class: 'empty', text: '아직 방명록이 없어요. 카운터에서 음료를 골라 첫 글을 남겨 보세요!' }));
+    const fresh = isFresh('guestbook');
     all.forEach((e) => {
       const ch = S.CHARACTERS.find((c) => c.id === e.char) || S.CHARACTERS[0];
       const dr = S.DRINKS.find((d) => d.id === e.drink) || S.DRINKS[0];
@@ -222,10 +234,10 @@
         if (ok) { toast('글을 지웠어요'); openBoard(); }
         else if (ok === false) { pw.value = ''; pw.placeholder = '비밀번호가 달라요'; pw.focus(); }
       });
-      list.appendChild(el('li', {},
+      list.appendChild(el('li', { class: fresh(e) ? 'is-new' : '' },
         icons,
         el('div', { class: 'gb-text' },
-          el('div', { class: 'gb-who' }, el('b', { text: who(e) }), el('span', { class: 'muted', text: ` ${dr.name} · ${when(e.at)}` })),
+          el('div', { class: 'gb-who' }, newTag(fresh(e)), el('b', { text: who(e) }), el('span', { class: 'muted', text: ` ${dr.name} · ${when(e.at)}` })),
           el('p', { text: e.msg }),
           delBox),
         del));
@@ -238,7 +250,7 @@
   }
 
   window.S4A.ui = {
-    toast, openModal, closeModal, setupModal, openOffice, openMenu, openBoard, openNotices, newCount,
+    toast, openModal, closeModal, setupModal, openOffice, openMenu, openBoard, openNotices, newCount, recentCount,
     onBadges(fn) { onBadges = fn; },
     setCharacterGetter(fn) { getCharacter = fn; }
   };

@@ -72,8 +72,18 @@
     const NAME = { notice: '공지', guestbook: '방명록' };
     document.querySelectorAll('[data-go]').forEach((t) => { const k = TAB_BADGE[t.dataset.go]; if (k) setBadge(t, ui.newCount(k), NAME[k]); });
     document.querySelectorAll('#signs [data-badge]').forEach((s) => setBadge(s, ui.newCount(s.dataset.badge), NAME[s.dataset.badge]));
+    // 프로필의 "새 소식": 하루 안에 올라온 글 수
+    let any = false;
+    ['notice', 'guestbook'].forEach((k) => {
+      const n = ui.recentCount(k), b = $('news-' + k);
+      b.hidden = !n; if (n) any = true;
+      b.querySelector('b').textContent = n + '개';
+    });
+    $('news').hidden = !any;
   }
   ui.onBadges(updateBadges);
+  $('news-notice').addEventListener('click', () => ui.openNotices());
+  $('news-guestbook').addEventListener('click', () => ui.openBoard());
   setInterval(updateBadges, 60000);
   let moving = false;
   function go(to, from) {

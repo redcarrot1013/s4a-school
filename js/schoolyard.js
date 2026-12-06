@@ -233,7 +233,7 @@
         else {
           const s = Math.min(speed, dist);
           if (moveBy(tx / dist * s, ty / dist * s)) { leaveFootprint(s); state.moving = true; }
-          else { state.target = null; state.moving = false; }
+          else { state.target = null; state.moving = false; if (dist < 30) arrive(); }
         }
       } else state.moving = false;
 
@@ -466,10 +466,12 @@
     }
 
     let last = performance.now();
+    let active = true;
     function loop(now) {
       requestAnimationFrame(loop); // 한 번 문제가 생겨도 다음 장면은 계속 그려요
       // 첫 장면에서 시간 차이가 음수로 나올 수 있어서 0 아래로는 안 내려가게 해요
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+      if (!active) return; // 건물 안에 있을 때는 쉬어요
       state.t += dt;
       try { update(dt); render(); } catch (e) { console.error(e); }
     }
@@ -481,6 +483,7 @@
       return { x: (ev.clientX - r.left) / r.width * W, y: (ev.clientY - r.top) / r.height * H };
     }
     canvas.addEventListener('click', (ev) => {
+      if (!active) return;
       const p = toWorld(ev);
       const onDoor = p.x > DOOR.x - 6 && p.x < DOOR.x + DOOR.w + 6 && p.y > DOOR.y - 10 && p.y < BUILDING.front + 8;
       if (onDoor) { state.target = { x: DOOR.x + DOOR.w / 2, y: 82 }; state.enterOnArrive = true; return; }
@@ -489,7 +492,7 @@
     });
     const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
     window.addEventListener('keydown', (e) => {
-      if (!ARROWS.includes(e.key) || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+      if (!active || !ARROWS.includes(e.key) || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.querySelector('.modal:not([hidden]), .picker:not([hidden])')) return;
       e.preventDefault(); state.keys[e.key] = true;
     });
     window.addEventListener('keyup', (e) => { state.keys[e.key] = false; });
@@ -506,7 +509,9 @@
           state.clock = { h, m };
         }
       },
-      backToYard() { state.pos = { x: DOOR.x + DOOR.w / 2, y: 104 }; state.target = null; },
+      backToYard() { state.pos = { x: DOOR.x + DOOR.w / 2, y: 104 }; state.target = null; state.enterOnArrive = false; state.keys = {}; },
+      _debug: () => state,
+      setActive(on) { active = on; state.keys = {}; state.target = null; if (on) last = performance.now(); },
       size: { W, H }
     };
   }

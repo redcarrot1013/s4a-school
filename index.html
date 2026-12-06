@@ -8,39 +8,66 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main class="wrap">
-  <header class="pixel-box title-bar">
-    <h1>S4A 운동장 <small style="font-size:12px;font-weight:400">· 2단계 시안</small></h1>
-    <div class="status" aria-live="polite">
-      <span id="st-time">--:--</span>
-      <span id="st-weather">김해 날씨 불러오는 중…</span>
-      <span id="st-sun"></span>
+<main class="hompy">
+  <!-- 위쪽 띠: 방문자 수 + 배경음악 -->
+  <div class="topbar">
+    <div class="counter" aria-label="방문자 수">TODAY <b id="cnt-today">0</b> <span class="sep">|</span> TOTAL <b id="cnt-total">0</b></div>
+    <div class="bgm pixel-box">
+      <button class="pix small" id="bgm-btn" type="button" aria-pressed="false" aria-label="배경음악 켜기">▶</button>
+      <span class="bgm-title" id="bgm-title" aria-live="polite">♪ 배경음악 꺼짐</span>
+      <input type="range" id="bgm-vol" min="0" max="1" step="0.05" value="0.5" aria-label="배경음악 소리 크기">
     </div>
-  </header>
+  </div>
 
-  <section class="pixel-box stage" id="stage">
-    <canvas id="yard" aria-label="S4A 학교 운동장. 원하는 곳을 누르면 캐릭터가 걸어가요."></canvas>
-    <div class="sign pink" style="left:50%;top:9%">S4A 학교</div>
-    <div class="sign yellow" style="left:50%;top:16%">현관 → 복도</div>
-    <div class="sign mint" style="left:50%;top:61%">운동장</div>
-    <div class="sign" style="left:42%;top:83%">S4A 교문</div>
-    <div id="toast-slot"></div>
+  <div class="book">
+    <!-- 왼쪽: 프로필 -->
+    <aside class="pixel-box profile">
+      <div class="profile-pic"><canvas id="profile-pic" aria-label="S4A 학교 건물 그림"></canvas></div>
+      <h1 class="school">S4A</h1>
+      <p class="motto"><span class="muted">오늘의 한마디</span><br><b id="motto">케세라세라</b></p>
+      <ul class="status" aria-live="polite">
+        <li id="st-time">--:--</li>
+        <li id="st-weather">김해 날씨 불러오는 중…</li>
+        <li id="st-sun"></li>
+      </ul>
+      <button class="pix" id="btn-change" type="button">캐릭터 바꾸기</button>
+    </aside>
 
-    <div class="picker" id="picker">
-      <div class="pixel-box picker-card">
-        <h2>오늘은 누구로 등교할까요?</h2>
-        <div class="picker-list" id="picker-list"></div>
+    <!-- 가운데: 학교 -->
+    <section class="pixel-box main">
+      <div class="main-head">
+        <h2 id="scene-title">S4A 운동장</h2>
+        <span class="muted" id="scene-help">현관문을 누르면 건물로 들어가요</span>
       </div>
-    </div>
-  </section>
+      <div class="stage" id="stage">
+        <canvas id="yard" aria-label="S4A 학교 운동장. 원하는 곳을 누르면 캐릭터가 걸어가요."></canvas>
+        <canvas id="indoor" hidden aria-label="학교 건물 안. 원하는 곳을 누르면 캐릭터가 걸어가요."></canvas>
+        <div id="signs"></div>
+        <div class="fade" id="fade"></div>
+        <div id="toast-slot"></div>
+        <div class="picker" id="picker">
+          <div class="pixel-box picker-card">
+            <h2>오늘은 누구로 등교할까요?</h2>
+            <div class="picker-list" id="picker-list"></div>
+          </div>
+        </div>
+      </div>
+      <p class="help">🖱️ 가고 싶은 곳을 누르면 걸어가요. ⌨️ 화살표 키로도 움직여요. <b>!</b> 표시가 있는 곳을 누르면 열려요.</p>
+    </section>
 
-  <section class="pixel-box panel">
-    <p class="help">🖱️ 가고 싶은 곳을 누르면 걸어가요. ⌨️ 컴퓨터에서는 화살표 키로도 움직여요. 현관문을 누르면 건물로 들어가요.</p>
-    <div class="row">
-      <button class="pix" id="btn-change">캐릭터 바꾸기</button>
-    </div>
+    <!-- 오른쪽: 메뉴 탭 -->
+    <nav class="tabs" aria-label="장소 이동">
+      <button class="tab t-yard" data-go="yard" aria-current="page">운동장</button>
+      <button class="tab t-hall" data-go="hall">복도</button>
+      <button class="tab t-office" data-go="office">행정실</button>
+      <button class="tab t-cafe" data-go="cafe">카페</button>
+    </nav>
+  </div>
+
+  <details class="pixel-box panel">
+    <summary>🔧 미리보기 (만드는 동안 확인용)</summary>
     <div class="row" role="group" aria-label="날씨 미리보기">
-      <span class="label">날씨 미리보기</span>
+      <span class="label">날씨</span>
       <button class="pix" data-weather="real" aria-pressed="true">실제 김해 날씨</button>
       <button class="pix" data-weather="clear" aria-pressed="false">☀️ 맑음</button>
       <button class="pix" data-weather="cloudy" aria-pressed="false">☁️ 흐림</button>
@@ -50,7 +77,7 @@
       <button class="pix" data-weather="fog" aria-pressed="false">🌫️ 안개</button>
     </div>
     <div class="row" role="group" aria-label="시간 미리보기">
-      <span class="label">시간 미리보기</span>
+      <span class="label">시간</span>
       <button class="pix" data-time="real" aria-pressed="true">지금 시각</button>
       <button class="pix" data-time="08:00" aria-pressed="false">🌅 아침</button>
       <button class="pix" data-time="12:30" aria-pressed="false">☀️ 낮</button>
@@ -58,21 +85,32 @@
       <button class="pix" data-time="21:00" aria-pressed="false">🌙 밤</button>
     </div>
     <div class="row" role="group" aria-label="계절 미리보기">
-      <span class="label">계절 미리보기</span>
+      <span class="label">계절</span>
       <button class="pix" data-season="real" aria-pressed="true">지금 계절</button>
       <button class="pix" data-season="spring" aria-pressed="false">🌸 봄</button>
       <button class="pix" data-season="summer" aria-pressed="false">🌿 여름</button>
       <button class="pix" data-season="autumn" aria-pressed="false">🍁 가을</button>
       <button class="pix" data-season="winter" aria-pressed="false">🌲 겨울</button>
     </div>
-    <p class="help">미리보기 버튼은 만드는 동안 확인용이에요. 완성 때는 숨길 수 있어요.</p>
-  </section>
+  </details>
 </main>
 
+<!-- 창 (행정실 안내, 카페 메뉴, 방명록) -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-win pixel-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-bar"><span id="modal-title"></span><button class="modal-x" type="button" aria-label="닫기">✕</button></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
 <script src="js/sprites.js"></script>
+<script src="js/drinks.js"></script>
 <script src="js/sky.js"></script>
 <script src="js/art.js"></script>
 <script src="js/schoolyard.js"></script>
+<script src="js/indoor.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/bgm.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

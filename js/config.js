@@ -2,5 +2,5 @@
 // 비워 두면 이 컴퓨터에만 저장하는 시험 모드로 움직여요.
 window.S4A = window.S4A || {};
 window.S4A.CONFIG = {
-  SHEET_URL: ''
+  SHEET_URL: 'https://script.google.com/macros/s/AKfycbxsAiAiMafHlXiGBWudJSSeuJIBrwokzIpcI84HftHJ9u_kx9DM8UWEetZ97pGjZezl/exec'
 };

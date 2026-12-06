@@ -248,6 +248,8 @@
 
   // ---------- 주소로 미리보기 (예: index.html?char=cat&weather=snow&time=21:00&scene=cafe) ----------
   const q = new URLSearchParams(location.search);
+  // 미리보기 버튼은 숨겨 두고, 주소 뒤에 ?preview=1 을 붙이면 보여요
+  if (q.has('preview') || q.has('weather') || q.has('time') || q.has('season')) $('preview-panel').hidden = false;
   const qc = S.CHARACTERS.find((c) => c.id === q.get('char'));
   if (qc) choose(qc, false);
   if (q.get('weather')) { fakeWeather = q.get('weather'); pressGroup('weather', fakeWeather); }

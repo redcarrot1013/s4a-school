@@ -1,6 +1,7 @@
 // 운동장 장면: 땅, 건물, 나무, 그림자, 날씨, 계절, 캐릭터, 발자국
 (function () {
   const W = 480, H = 300, SCALE = 2;
+  const JUMP = 0.5; // 점프 시간(초)
   const S = window.S4A;
   const A = S.art;
 
@@ -344,7 +345,9 @@
       const walk = state.moving;
       const sx = walk ? 1 + Math.sin(t * 16) * 0.05 : 1 + Math.sin(t * 2.6) * 0.04;
       const sy = walk ? 1 - Math.sin(t * 16) * 0.05 : 1 - Math.sin(t * 2.6) * 0.04;
-      const hop = walk ? Math.abs(Math.sin(t * 8)) * 2 : 0;
+      const jk = state.jumpAt >= 0 && t - state.jumpAt < JUMP ? (t - state.jumpAt) / JUMP : -1;
+      const lift = jk >= 0 ? Math.sin(Math.PI * jk) * 14 : 0; // 점프 높이
+      const hop = (walk ? Math.abs(Math.sin(t * 8)) * 2 : 0) + lift;
       const shake = stormy() ? Math.sin(t * 20) * 0.6 : 0; // 태풍엔 몸이 바르르
       const w = 20 * sx, h = 25 * sy, left = p.x - w / 2 + shake, top = p.y - h - hop;
       ctx.drawImage(state.sprite, left, top, w, h);
@@ -498,6 +501,12 @@
       e.preventDefault(); state.keys[dir] = true;
     });
     window.addEventListener('keyup', (e) => { const dir = DIR[e.code] || DIR[e.key]; if (dir) state.keys[dir] = false; });
+    // 스페이스바: 폴짝 점프 (버튼·입력칸에 있을 땐 원래대로)
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' || !active || e.repeat || /^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY|A)$/.test(document.activeElement.tagName) || document.querySelector('.modal:not([hidden]), .picker:not([hidden])')) return;
+      e.preventDefault();
+      if (!(state.jumpAt >= 0) || state.t - state.jumpAt > JUMP) state.jumpAt = state.t;
+    });
     window.addEventListener('blur', () => { state.keys = {}; });
 
     return {

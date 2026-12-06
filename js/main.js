@@ -100,7 +100,9 @@
       moving = false;
     }, reduce ? 0 : 280);
   }
-  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go, place)));
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { b.blur(); go(b.dataset.go, place); }));
+  // 학교 화면을 누르면 버튼에 있던 초점을 풀어서 스페이스바 점프가 되게
+  ['yard', 'indoor'].forEach((id) => $(id).addEventListener('pointerdown', () => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }));
 
   // ---------- 캐릭터 고르기 ----------
   const KEY = 's4a-character';
@@ -121,6 +123,7 @@
     localStorage.setItem(KEY, ch.id);
     $('picker').hidden = true;
     if (announce) ui.toast(`${ch.name} 등교 완료! 🎒`);
+    if (document.activeElement) document.activeElement.blur();
   }
   const saved = S.CHARACTERS.find((c) => c.id === localStorage.getItem(KEY));
   if (saved) choose(saved, false);

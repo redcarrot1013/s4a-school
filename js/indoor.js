@@ -2,6 +2,7 @@
 // 창문으로 바깥 하늘(시간·날씨)이 보이고, 낮에는 창으로 들어온 햇빛이 바닥에 비쳐요.
 (function () {
   const W = 480, H = 300, SCALE = 2;
+  const JUMP = 0.5; // 점프 시간(초)
   const S = window.S4A;
 
   function seeded(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
@@ -452,7 +453,9 @@
       const t = state.t, p = state.pos, walk = state.moving;
       const sx = walk ? 1 + Math.sin(t * 16) * 0.05 : 1 + Math.sin(t * 2.6) * 0.04;
       const sy = walk ? 1 - Math.sin(t * 16) * 0.05 : 1 - Math.sin(t * 2.6) * 0.04;
-      const hop = walk ? Math.abs(Math.sin(t * 8)) * 2 : 0;
+      const jk = state.jumpAt >= 0 && t - state.jumpAt < JUMP ? (t - state.jumpAt) / JUMP : -1;
+      const lift = jk >= 0 ? Math.sin(Math.PI * jk) * 14 : 0; // 점프 높이
+      const hop = (walk ? Math.abs(Math.sin(t * 8)) * 2 : 0) + lift;
       ctx.fillStyle = 'rgba(75,59,107,0.2)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 8, 2.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.drawImage(state.sprite, p.x - 10 * sx, p.y - 25 * sy - hop, 20 * sx, 25 * sy);
     }
@@ -534,6 +537,12 @@
       e.preventDefault(); state.keys[dir] = true;
     });
     window.addEventListener('keyup', (e) => { const dir = DIR[e.code] || DIR[e.key]; if (dir) state.keys[dir] = false; });
+    // 스페이스바: 폴짝 점프 (버튼·입력칸에 있을 땐 원래대로)
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' || !state.active || e.repeat || /^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY|A)$/.test(document.activeElement.tagName) || document.querySelector('.modal:not([hidden]), .picker:not([hidden])')) return;
+      e.preventDefault();
+      if (!(state.jumpAt >= 0) || state.t - state.jumpAt > JUMP) state.jumpAt = state.t;
+    });
     window.addEventListener('blur', () => { state.keys = {}; });
 
     return {

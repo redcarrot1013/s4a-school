@@ -220,3 +220,10 @@ button.pix.primary { background: var(--pink); }
   .sign, .badge-new, .picker-list canvas, .toast, .picker-card, .modal-win.pop, .drink-grid canvas { animation: none; }
   .fade { transition: none; }
 }
+
+/* 행정실 안내 */
+.office-item { border-top: 2px dotted #cbb7c4; padding-top: 6px; margin-top: 8px; }
+.office-item h3 { margin: 0 0 4px; font-size: 15px; }
+.office-item p { margin: 0; white-space: pre-wrap; }
+.gate { background: rgba(255, 247, 251, 0.96); }
+

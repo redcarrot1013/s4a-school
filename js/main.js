@@ -117,18 +117,32 @@
   $('btn-change').addEventListener('click', () => { $('picker').hidden = false; });
 
   // ---------- 방문자 수 (4단계 전까지는 이 컴퓨터 기준) ----------
-  (function countVisit() {
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
-    let c; try { c = JSON.parse(localStorage.getItem('s4a-visits')) || {}; } catch (e) { c = {}; }
-    if (c.day !== today) { c.day = today; c.today = 0; }
-    if (!sessionStorage.getItem('s4a-visited')) {
-      sessionStorage.setItem('s4a-visited', '1');
-      c.today = (c.today || 0) + 1; c.total = (c.total || 0) + 1;
-      localStorage.setItem('s4a-visits', JSON.stringify(c));
-    }
-    $('cnt-today').textContent = c.today || 0;
-    $('cnt-total').textContent = c.total || 0;
-  })();
+  // ---------- 구글 시트(또는 시험 모드) 데이터 ----------
+  const store = S.store;
+  store.onChange(() => {
+    $('cnt-today').textContent = store.visits.today || 0;
+    $('cnt-total').textContent = store.visits.total || 0;
+    $('motto').textContent = store.motto;
+    updateBadges();
+  });
+  function afterEntry() {
+    $('gate').hidden = true;
+    if (!sessionStorage.getItem('s4a-visited')) { sessionStorage.setItem('s4a-visited', '1'); store.visit(); }
+    setInterval(() => store.refresh(), 2 * 60 * 1000); // 2분마다 새 글 확인
+  }
+  // 입장 암호 (시트 "설정" 탭의 입장암호). 한 번 맞히면 이 컴퓨터가 기억해요
+  $('gate-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('gate-form').querySelector('button'); btn.disabled = true;
+    const r = await store.login($('gate-pw').value);
+    btn.disabled = false;
+    if (r === 'ok') afterEntry();
+    else { $('gate-msg').textContent = r === 'offline' ? '연결이 안 돼요. 인터넷을 확인하고 다시 해 주세요.' : '암호가 달라요. 다시 넣어 주세요.'; $('gate-pw').value = ''; $('gate-pw').focus(); }
+  });
+  store.start().then((r) => {
+    if (r === 'ok') afterEntry();
+    else { $('gate').hidden = false; $('gate-pw').focus(); if (r === 'offline') $('gate-msg').textContent = '연결이 안 돼요. 인터넷을 확인해 주세요.'; }
+  });
 
   // ---------- 프로필 그림 (학교 건물) ----------
   let picKey = '';

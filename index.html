@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4A 학교 미니홈피</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="pixel-box title-bar">
+    <h1>S4A 운동장 <small style="font-size:12px;font-weight:400">· 2단계 시안</small></h1>
+    <div class="status" aria-live="polite">
+      <span id="st-time">--:--</span>
+      <span id="st-weather">김해 날씨 불러오는 중…</span>
+      <span id="st-sun"></span>
+    </div>
+  </header>
+
+  <section class="pixel-box stage" id="stage">
+    <canvas id="yard" aria-label="S4A 학교 운동장. 원하는 곳을 누르면 캐릭터가 걸어가요."></canvas>
+    <div class="sign pink" style="left:50%;top:9%">S4A 학교</div>
+    <div class="sign yellow" style="left:50%;top:16%">현관 → 복도</div>
+    <div class="sign mint" style="left:50%;top:61%">운동장</div>
+    <div class="sign" style="left:42%;top:83%">S4A 교문</div>
+    <div id="toast-slot"></div>
+
+    <div class="picker" id="picker">
+      <div class="pixel-box picker-card">
+        <h2>오늘은 누구로 등교할까요?</h2>
+        <div class="picker-list" id="picker-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pixel-box panel">
+    <p class="help">🖱️ 가고 싶은 곳을 누르면 걸어가요. ⌨️ 컴퓨터에서는 화살표 키로도 움직여요. 현관문을 누르면 건물로 들어가요.</p>
+    <div class="row">
+      <button class="pix" id="btn-change">캐릭터 바꾸기</button>
+    </div>
+    <div class="row" role="group" aria-label="날씨 미리보기">
+      <span class="label">날씨 미리보기</span>
+      <button class="pix" data-weather="real" aria-pressed="true">실제 김해 날씨</button>
+      <button class="pix" data-weather="clear" aria-pressed="false">☀️ 맑음</button>
+      <button class="pix" data-weather="cloudy" aria-pressed="false">☁️ 흐림</button>
+      <button class="pix" data-weather="rain" aria-pressed="false">🌧️ 비</button>
+      <button class="pix" data-weather="storm" aria-pressed="false">🌀 태풍</button>
+      <button class="pix" data-weather="snow" aria-pressed="false">❄️ 눈</button>
+      <button class="pix" data-weather="fog" aria-pressed="false">🌫️ 안개</button>
+    </div>
+    <div class="row" role="group" aria-label="시간 미리보기">
+      <span class="label">시간 미리보기</span>
+      <button class="pix" data-time="real" aria-pressed="true">지금 시각</button>
+      <button class="pix" data-time="08:00" aria-pressed="false">🌅 아침</button>
+      <button class="pix" data-time="12:30" aria-pressed="false">☀️ 낮</button>
+      <button class="pix" data-time="16:50" aria-pressed="false">🌇 저녁</button>
+      <button class="pix" data-time="21:00" aria-pressed="false">🌙 밤</button>
+    </div>
+    <div class="row" role="group" aria-label="계절 미리보기">
+      <span class="label">계절 미리보기</span>
+      <button class="pix" data-season="real" aria-pressed="true">지금 계절</button>
+      <button class="pix" data-season="spring" aria-pressed="false">🌸 봄</button>
+      <button class="pix" data-season="summer" aria-pressed="false">🌿 여름</button>
+      <button class="pix" data-season="autumn" aria-pressed="false">🍁 가을</button>
+      <button class="pix" data-season="winter" aria-pressed="false">🌲 겨울</button>
+    </div>
+    <p class="help">미리보기 버튼은 만드는 동안 확인용이에요. 완성 때는 숨길 수 있어요.</p>
+  </section>
+</main>
+
+<script src="js/sprites.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/art.js"></script>
+<script src="js/schoolyard.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+/* S4A 학교 미니홈피 — 아이스크림 믹스 파스텔 */
+:root {
+  --ink: #4a3a46;
+  --line: #6b4f5c;
+  --pink: #ffd6e4;
+  --mint: #c9f2e3;
+  --yellow: #fff4b8;
+  --lilac: #e4dcff;
+  --paper: #fff7fb;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  background-image: radial-gradient(#ffe3ee 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+  color: var(--ink);
+  font-family: 'Galmuri11', 'Gowun Dodum', sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 24px 12px;
+}
+.wrap { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 14px; }
+
+.pixel-box {
+  border: 3px solid var(--line);
+  background: #fff;
+  box-shadow: 5px 5px 0 var(--line);
+}
+.title-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px; background: var(--lilac); }
+.title-bar h1 { margin: 0; font-size: 20px; font-weight: 700; }
+.status { font-size: 13px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+.stage { position: relative; line-height: 0; }
+.stage canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; cursor: pointer; }
+
+/* 장소 표지판: 살랑살랑 */
+.sign {
+  position: absolute; transform: translate(-50%, -100%);
+  font-size: 13px; line-height: 1.2; white-space: nowrap; pointer-events: none;
+  padding: 3px 8px; background: #fff; border: 2px solid var(--line); box-shadow: 2px 2px 0 var(--line);
+  animation: sway 3.2s ease-in-out infinite;
+}
+.sign.pink { background: var(--pink); } .sign.mint { background: var(--mint); } .sign.yellow { background: var(--yellow); }
+@keyframes sway { 0%, 100% { transform: translate(-50%, -100%) rotate(-2deg); } 50% { transform: translate(-50%, calc(-100% - 4px)) rotate(2deg); } }
+
+/* 창이 젤리처럼 뽀용 */
+@keyframes boing { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.06, 0.95); opacity: 1; } 80% { transform: scale(0.97, 1.03); } 100% { transform: scale(1); } }
+.toast {
+  position: absolute; left: 50%; top: 18%; translate: -50% 0;
+  line-height: 1.5; font-size: 15px; padding: 12px 18px; background: var(--yellow);
+  border: 3px solid var(--line); box-shadow: 4px 4px 0 var(--line);
+  animation: boing 0.45s ease-out; pointer-events: none; text-align: center;
+}
+
+button.pix {
+  font: inherit; font-size: 14px; color: var(--ink); cursor: pointer;
+  background: #fff; border: 2px solid var(--line); box-shadow: 2px 2px 0 var(--line);
+  padding: 6px 10px; min-height: 36px; transition: transform 0.15s;
+}
+button.pix:hover { transform: scale(1.05, 0.96); }
+button.pix:active { transform: translate(2px, 2px); box-shadow: none; }
+button.pix[aria-pressed="true"] { background: var(--mint); }
+button.pix:focus-visible { outline: 3px solid #8a6fd1; outline-offset: 2px; }
+
+.panel { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.panel .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.panel .label { min-width: 72px; }
+.help { font-size: 13px; color: #6b5a66; line-height: 1.6; margin: 0; }
+
+/* 캐릭터 고르기 */
+.picker {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 247, 251, 0.85); line-height: 1.4;
+}
+.picker[hidden] { display: none; }
+.picker-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; align-items: center; animation: boing 0.5s ease-out; max-width: 92%; }
+.picker-card h2 { margin: 0; font-size: 18px; }
+.picker-list { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.picker-list button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 12px; }
+.picker-list canvas { image-rendering: pixelated; width: 60px; height: 75px; animation: jelly 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes jelly { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.06, 0.94); } 60% { transform: scale(0.96, 1.05); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sign, .picker-list canvas, .toast, .picker-card { animation: none; }
+}

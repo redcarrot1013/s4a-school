@@ -463,11 +463,15 @@
     function drawHints() {
       SCENES[state.scene].interact.forEach((it) => {
         const near = Math.hypot(state.pos.x - it.stand.x, state.pos.y - it.stand.y) < 40;
-        const x = it.rect.x + it.rect.w / 2, y = it.rect.y - 4 + Math.sin(state.t * 4) * 2;
-        ctx.globalAlpha = near ? 1 : 0.55;
-        R(ctx, x - 5, y - 11, 11, 10, '#6b4f5c'); R(ctx, x - 4, y - 10, 9, 8, near ? '#fff4b8' : '#ffffff'); R(ctx, x - 1, y - 2, 3, 2, '#6b4f5c');
-        R(ctx, x, y - 9, 1, 4, '#6b4f5c'); R(ctx, x, y - 4, 1, 1, '#6b4f5c');
-        ctx.globalAlpha = 1;
+        // 진한 분홍 말풍선 + 흰 느낌표, 통통 튀고 둘레가 반짝 퍼져요
+        const x = Math.round(it.rect.x + it.rect.w / 2), y = Math.round(it.rect.y + 22 + Math.abs(Math.sin(state.t * 4)) * -4);
+        const ring = (state.t * 1.2) % 1;
+        ctx.strokeStyle = `rgba(255,92,138,${0.6 * (1 - ring)})`; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(x, y - 9, 9 + ring * 8, 8 + ring * 7, 0, 0, Math.PI * 2); ctx.stroke();
+        const fill = near ? '#ffd23f' : '#ff5c8a', mark = near ? '#6b4f5c' : '#ffffff';
+        R(ctx, x - 7, y - 17, 15, 15, '#6b4f5c'); R(ctx, x - 6, y - 16, 13, 13, fill); R(ctx, x - 5, y - 15, 3, 2, 'rgba(255,255,255,0.6)');
+        R(ctx, x - 2, y - 2, 5, 2, '#6b4f5c'); R(ctx, x - 1, y - 3, 3, 2, fill); R(ctx, x, y, 1, 2, '#6b4f5c'); // 말풍선 꼬리
+        R(ctx, x - 1, y - 14, 3, 6, mark); R(ctx, x - 1, y - 7, 3, 2, mark); // 느낌표
       });
     }
     function drawLights() {
@@ -552,6 +556,11 @@
         state.pos = { ...sp };
       },
       stop() { state.active = false; state.keys = {}; },
+      // 표지판 버튼을 누르면 그 물건 앞까지 걸어가서 열어요
+      act(id) {
+        const it = SCENES[state.scene].interact.find((i) => i.id === id);
+        if (it && state.active) walkTo({ ...it.stand }, () => ui.onInteract(it.id));
+      },
       _debug: () => state,
       setCharacter(ch) { state.sprite = ch.canvas(1); },
       setWeather(k) { state.weather = k; },

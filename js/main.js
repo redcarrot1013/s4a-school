@@ -10,11 +10,11 @@
     yard: { title: 'S4A 운동장', help: '현관문을 누르면 건물로 들어가요',
       signs: [['S4A 학교', 'pink', 50, 9], ['현관 → 복도', 'yellow', 50, 16], ['운동장', 'mint', 50, 61], ['S4A 교문', '', 42, 83]] },
     hall: { title: '1층 복도', help: '왼쪽은 행정실, 오른쪽은 S4A 카페예요',
-      signs: [['행정실', 'mint', 19, 7], ['📌 공지사항', 'yellow', 50, 7, 'notice'], ['S4A 카페', 'pink', 81, 7, 'guestbook'], ['현관 ↓ 운동장', 'yellow', 36, 98]] },
+      signs: [['행정실', 'mint', 19, 7], ['📌 공지사항 보기', 'action', 50, 30, 'notice', 'notice'], ['S4A 카페', 'pink', 81, 7, 'guestbook'], ['현관 ↓ 운동장', 'yellow', 36, 98]] },
     office: { title: '행정실', help: '계약 서랍과 증명서 창구를 눌러 보세요',
-      signs: [['계약 서랍', 'yellow', 67, 13], ['증명서 창구', 'mint', 88, 32], ['↓ 복도', '', 38, 98]] },
+      signs: [['📑 계약 서랍 열기', 'action', 67, 41, null, 'contract'], ['🪪 증명서 창구', 'action', 88, 31, null, 'cert'], ['↓ 복도', '', 38, 98]] },
     cafe: { title: 'S4A 카페', help: '카운터에서 음료를 고르고 방명록을 남겨요',
-      signs: [['방명록', 'yellow', 14, 23, 'guestbook'], ['주문하기', 'pink', 50, 21], ['↓ 복도', '', 38, 98]] }
+      signs: [['📖 방명록 보기', 'action', 15, 28, 'guestbook', 'board'], ['☕ 주문하고 방명록 쓰기', 'action', 50, 42, null, 'counter'], ['↓ 복도', '', 38, 98]] }
   };
   let place = 'yard';
   let character = null;
@@ -46,8 +46,10 @@
     $('scene-title').textContent = p.title;
     $('scene-help').textContent = p.help;
     const box = $('signs'); box.textContent = '';
-    p.signs.forEach(([text, color, x, y, badge]) => {
-      const s = document.createElement('div');
+    p.signs.forEach(([text, color, x, y, badge, act]) => {
+      // act가 있으면 누를 수 있는 버튼 표지판 (누르면 걸어가서 열어요)
+      const s = document.createElement(act ? 'button' : 'div');
+      if (act) { s.type = 'button'; s.addEventListener('click', () => { s.blur(); indoor.act(act); }); }
       if (badge) s.dataset.badge = badge;
       s.className = 'sign ' + color; s.textContent = text;
       s.style.left = x + '%'; s.style.top = y + '%';

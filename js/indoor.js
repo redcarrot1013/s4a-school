@@ -526,12 +526,14 @@
       if (y > 284 && x > 216 && x < 264) { walkTo({ x: 240, y: 297 }, () => ui.onExit(state.scene === 'hall' ? 'yard' : 'hall', state.scene)); return; }
       walkTo({ x: Math.max(10, Math.min(W - 10, x)), y: Math.max(102, Math.min(292, y)) });
     });
-    const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+    // 방향키 + WASD (한글 입력 상태여도 자판 위치로 알아봐요)
+    const DIR = { ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown', KeyA: 'ArrowLeft', KeyD: 'ArrowRight' };
     window.addEventListener('keydown', (e) => {
-      if (!state.active || !ARROWS.includes(e.key) || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.querySelector('.modal:not([hidden]), .picker:not([hidden])')) return;
-      e.preventDefault(); state.keys[e.key] = true;
+      const dir = DIR[e.code] || DIR[e.key];
+      if (!state.active || !dir || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.querySelector('.modal:not([hidden]), .picker:not([hidden])')) return;
+      e.preventDefault(); state.keys[dir] = true;
     });
-    window.addEventListener('keyup', (e) => { state.keys[e.key] = false; });
+    window.addEventListener('keyup', (e) => { const dir = DIR[e.code] || DIR[e.key]; if (dir) state.keys[dir] = false; });
     window.addEventListener('blur', () => { state.keys = {}; });
 
     return {

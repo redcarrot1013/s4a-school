@@ -68,14 +68,20 @@
   function seen() { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) { return {}; } }
   // 게시판의 items()가 있으면 그것(추억 = 글 + 댓글), 없으면 창고지기 목록
   const itemsOf = (board) => { const b = boards.find((x) => x.id === board); return b && b.items ? b.items() : store.list(board); };
-  function newCount(board) {
-    const since = seen()[board] || '';
-    return itemsOf(board).filter((e) => e.at > since).length;
+  // 알림은 오늘(김해 시간) 올라온 글에만 붙고, 밤 12시가 지나면 사라져요
+  function todayStart() {
+    const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+    return new Date(ymd + 'T00:00:00+09:00').toISOString();
   }
-  // 목록 안 NEW 표시: 아직 안 본 글 + 하루 안에 올라온 글 (내가 쓴 글도 하루 동안 NEW)
-  function isFresh(board) {
-    const since = seen()[board] || '', day = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-    return (e) => e.at > since || e.at > day;
+  // 빨간 숫자: 오늘 올라왔고 아직 안 본 글
+  function newCount(board) {
+    const since = seen()[board] || '', day = todayStart();
+    return itemsOf(board).filter((e) => e.at > since && e.at >= day).length;
+  }
+  // 목록 안 NEW·프로필 새 소식: 오늘 올라온 글 (내가 쓴 글도 오늘 하루 NEW)
+  function isFresh() {
+    const day = todayStart();
+    return (e) => e.at >= day;
   }
   function recentCount(board) { return itemsOf(board).filter(isFresh(board)).length; }
   const newTag = (on) => (on ? el('span', { class: 'new-tag', text: 'NEW' }) : null);

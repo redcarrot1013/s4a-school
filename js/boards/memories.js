@@ -38,9 +38,11 @@
   // ---------- 목록 ----------
   let current = null; // 보고 있는 주제 (null = 전체)
   let pending = {};   // 관리자에게만: 확인 전 사진
+  let pendingLoaded = false;
   async function openList(opts) {
     if (opts && 'topic' in opts) current = opts.topic || null;
-    if (B.admin.ok()) pending = await loadPending(); // 관리자는 확인 전 사진도 봐요
+    // 관리자는 확인 전 사진도 봐요 (처음 한 번만 받아 와요. 느려지지 않게)
+    if (B.admin.ok() && !pendingLoaded) { pending = await loadPending(); pendingLoaded = true; }
     const t = current && topicOf(current);
     const posts = store.list('memories').filter((p) => !current || p.topic === current);
     const comments = store.list('comments');
@@ -180,6 +182,7 @@
         topic: topicSel.value, job: jobSel.value, jobText: jobText.value.trim(), name: name.value.trim(), story: story.value.trim(), photo
       }, pw.value));
       if (!ok) return;
+      if (photo) pendingLoaded = false; // 새 사진이 있으면 관리자 목록을 다시 받아요
       toast(photo && store.lounge.photoMode !== '바로공개' ? '📼 추억을 남겼어요!\n사진은 관리자가 확인한 뒤에 보여요' : '📼 추억을 남겼어요!');
       openList({ topic: topicSel.value });
     });

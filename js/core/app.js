@@ -45,6 +45,7 @@
       const s = document.createElement(press ? 'button' : 'div');
       if (press) { s.type = 'button'; s.addEventListener('click', () => { s.blur(); press(); }); }
       if (sg.badge) s.dataset.badge = sg.badge;
+      if (sg.pill) s.dataset.pill = '1'; // 빨간 숫자 대신 옆에 '✨ 새 글 N'
       s.className = 'sign ' + sg.color; s.textContent = sg.text;
       s.style.left = sg.x + '%'; s.style.top = sg.y + '%';
       box.appendChild(s);
@@ -56,11 +57,11 @@
   }
 
   // ---------- 새 글 표시 (방의 badge → 탭, 표지판의 badge → 표지판, 게시판의 news → 프로필 새 소식) ----------
-  function setBadge(host, n, label) {
+  function setBadge(host, n, label, pill) {
     let b = host.querySelector('.badge-new');
     if (!n) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('span'); b.className = 'badge-new'; host.appendChild(b); }
-    b.textContent = n > 99 ? '99+' : String(n);
+    if (!b) { b = document.createElement('span'); b.className = pill ? 'badge-new pill' : 'badge-new'; host.appendChild(b); }
+    b.textContent = (pill ? '✨ 새 글 ' : '') + (n > 99 ? '99+' : String(n));
     b.setAttribute('aria-label', `새 ${label} ${n}개`);
   }
   const labelOf = (id) => (boards.get(id) || {}).label || '글';
@@ -76,7 +77,7 @@
   });
   function updateBadges() {
     document.querySelectorAll('[data-go]').forEach((t) => { const k = rooms.get(t.dataset.go).badge; if (k) setBadge(t, boards.newCount(k), labelOf(k)); });
-    document.querySelectorAll('#signs [data-badge]').forEach((s) => setBadge(s, boards.newCount(s.dataset.badge), labelOf(s.dataset.badge)));
+    document.querySelectorAll('#signs [data-badge]').forEach((s) => setBadge(s, boards.newCount(s.dataset.badge), labelOf(s.dataset.badge), s.dataset.pill));
     // 프로필의 "새 소식": 하루 안에 올라온 글 수
     let any = false;
     newsBoards.forEach((bd) => {

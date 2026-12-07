@@ -76,6 +76,8 @@ body {
 
 /* 새 글 숫자 (빨간 동그라미) */
 .tab { position: relative; }
+/* 표지판 옆에 붙는 '✨ 새 글 N' */
+.badge-new.pill { top: 50%; right: auto; left: calc(100% + 6px); transform: translateY(-50%); white-space: nowrap; height: 22px; padding: 0 8px; font-size: 12px; animation: none; }
 .badge-new {
   position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px;
   display: inline-flex; align-items: center; justify-content: center;

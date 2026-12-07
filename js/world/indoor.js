@@ -13,8 +13,16 @@
     canvas.width = W * SCALE; canvas.height = H * SCALE;
     const state = {
       active: false, scene: 'hall', weather: 'clear', phase: 'day', season: 'summer', sun: { alt: 40, az: 180 }, clock: { h: 12, m: 0 },
-      sprite: null, pos: { x: 240, y: 278 }, target: null, onArrive: null, keys: {}, moving: false, walked: 0, step: 0, footprints: [], t: 0
+      sprite: null, pos: { x: 240, y: 278 }, target: null, onArrive: null, keys: {}, moving: false, walked: 0, step: 0, footprints: [], t: 0, picked: null
     };
+    // 고른 물건이 제자리에서 띠용띠용 (작게 3번, 점점 작아져요)
+    state.hop = (id) => {
+      const p = state.picked;
+      if (!id || !p || p.id !== id) return 0;
+      const k = (state.t - p.at) / 1.4;
+      return k >= 1 ? 0 : Math.round(Math.abs(Math.sin(k * Math.PI * 3)) * 4 * (1 - k));
+    };
+    const pick = (it) => { state.picked = { id: it.id, at: state.t }; };
     const cache = {};
     const bgOf = (id) => cache[`bg${id}`] || (cache[`bg${id}`] = (() => { const c = off(W, H); room(id).draw(c.getContext('2d'), seeded(17)); return c; })());
     const propImg = (id, i) => cache[`p${id}${i}`] || (cache[`p${id}${i}`] = room(id).props[i].img());
@@ -151,6 +159,7 @@
     }
     // 가까이 가면 물건 위에 말풍선(!)이 통통
     function drawHints() {
+      if (room(state.scene).hints === false) return; // 휴게실은 느낌표 없이 (물건이 띠용 점프)
       room(state.scene).spots.forEach((it) => {
         if (it.hint === false) return;
         const near = Math.hypot(state.pos.x - it.stand.x, state.pos.y - it.stand.y) < 40;
@@ -194,7 +203,7 @@
       drawClock();
       drawSunPatches();
       drawFootprints();
-      const things = sc.props.map((p, i) => ({ y: p.sort, draw: () => ctx.drawImage(propImg(state.scene, i), p.x, p.y) }));
+      const things = sc.props.map((p, i) => ({ y: p.sort, draw: () => ctx.drawImage(propImg(state.scene, i), p.x, p.y - state.hop(p.spot)) }));
       things.push({ y: state.sit ? state.sit.seat.z : state.pos.y, draw: drawChar });
       things.sort((a, b) => a.y - b.y).forEach((o) => o.draw());
       if (sc.live) sc.live(ctx, state); // 방마다 움직이는 것 (주전자 김, 추억 상자 …)
@@ -219,7 +228,7 @@
       const x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H;
       const sc = room(state.scene);
       const it = sc.spots.find((i) => x > i.rect.x && x < i.rect.x + i.rect.w && y > i.rect.y && y < i.rect.y + i.rect.h);
-      if (it) { walkTo({ ...it.stand }, () => it.open()); return; }
+      if (it) { pick(it); walkTo({ ...it.stand }, () => it.open()); return; }
       const seat = Wk.seatAt(sc.seats, x, y);
       if (seat) { walkTo({ ...seat.stand }, () => Wk.sit(state, seat)); return; }
       const d = sc.doors.find((dd) => x > dd.x && x < dd.x + dd.w && y < 96);
@@ -239,6 +248,7 @@
       // 표지판 버튼을 누르면 그 물건 앞까지 걸어가서 열어요
       act(id) {
         const it = room(state.scene).spots.find((i) => i.id === id);
+        if (it && state.active) pick(it);
         if (it && state.active) walkTo({ ...it.stand }, () => it.open());
       },
       _debug: () => state,

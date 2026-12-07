@@ -69,7 +69,7 @@ body {
   box-shadow: 3px 3px 0 var(--line); transition: transform 0.15s;
   margin-left: -3px;
 }
-.t-yard { background: var(--mint); } .t-hall { background: var(--yellow); } .t-office { background: var(--lilac); } .t-cafe { background: var(--pink); }
+.t-yard { background: var(--mint); } .t-hall { background: var(--yellow); } .t-office { background: var(--lilac); } .t-cafe { background: var(--pink); } .t-lounge { background: #ffe1c4; }
 .tab:hover { transform: translateX(3px) scale(1.03, 0.97); }
 .tab[aria-current="page"] { background: #fff; font-weight: 700; transform: translateX(6px); }
 .tab:focus-visible { outline: 3px solid #8a6fd1; outline-offset: 2px; }
@@ -254,3 +254,30 @@ button.pix.primary { background: var(--pink); }
 @keyframes actionBounce { 0%, 100% { transform: translate(-50%, -100%) scale(1); } 50% { transform: translate(-50%, calc(-100% - 5px)) scale(1.06, 0.96); } }
 @media (max-width: 860px) { .sign.action { font-size: 10px; padding: 3px 6px; } }
 @media (prefers-reduced-motion: reduce) { .sign.action { animation: none; } }
+
+/* ---------- 휴게실: 추억 게시판 ---------- */
+.mem-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.mem-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mem-item { background: #fffaf0; border: 2px solid var(--line); padding: 10px; }
+.mem-item:nth-child(even) { background: #fff3ec; }
+.mem-item.is-new { box-shadow: 0 0 0 2px #ff9ab6 inset; }
+.mem-list li.empty { color: var(--muted); text-align: center; padding: 20px 8px; background: #fff; border: 2px dashed var(--line); }
+.mem-chip { display: inline-block; font-size: 11px; padding: 0 6px; margin-right: 4px; background: #ffe1c4; border: 1px solid var(--line); }
+.new-tag.comment { background: #8a6fd1; }
+.mem-story { margin: 6px 0 8px !important; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.mem-photo { display: block; max-width: 100%; max-height: 300px; border: 2px solid var(--line); margin: 4px 0 8px; }
+.mem-wait { font-size: 12px; color: var(--muted); background: #fff; border: 2px dashed #e6cfb8; padding: 10px; text-align: center; margin-bottom: 8px; }
+.mem-pending { background: #fff4b8; border: 2px solid var(--line); padding: 8px; margin-bottom: 8px; }
+.mem-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mem-thread { margin-top: 8px; padding-top: 8px; border-top: 2px dotted #e6cfb8; }
+.mem-comments { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.mem-comments li { background: #fff; border: 1px solid #e6cfb8; padding: 6px 8px; }
+.mem-comments li p { margin: 2px 0 0 !important; overflow-wrap: anywhere; }
+.mem-comments .pix.small { margin-left: 6px; }
+.mem-cform { display: flex; flex-wrap: wrap; gap: 6px; }
+.mem-cform input { font: inherit; font-size: 13px; padding: 4px 6px; border: 2px solid var(--line); min-width: 0; }
+.mem-cform input[type=text]:first-child { flex: 0 1 90px; }
+.mem-cform input[maxlength="150"] { flex: 1 1 180px; }
+.mem-cform input[type=password] { flex: 0 1 90px; }
+.mem-promise { background: #fff4b8; border: 2px solid var(--line); padding: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.mem-promise p { margin: 0 !important; }

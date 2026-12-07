@@ -152,5 +152,119 @@
     return c;
   }
 
-  window.S4A.props = { W, H, seeded, off, R, wall, planks, tiles, windowFrame, door, mat, bottomExit, plant, roundTable, desk, chair, cabinet, certCounter, dispenser, cafeCounter };
+  // ================= 복도 벤치 (앉을 수 있어요) =================
+  function bench() {
+    const c = off(60, 16), g = c.getContext('2d');
+    R(g, 0, 0, 60, 5, '#e3bd9d'); R(g, 0, 0, 60, 1, '#f0cdb3'); R(g, 0, 5, 60, 4, '#c99a7a'); R(g, 0, 8, 60, 1, '#a87a5c');
+    R(g, 3, 9, 3, 7, '#a87a5c'); R(g, 54, 9, 3, 7, '#a87a5c');
+    return c;
+  }
+
+  // ================= 휴게실 (옛날 교무실 휴게실 느낌) =================
+  // 꽃무늬 소파: 앉는 자리 3개 (x 26, 46, 66 / 앉은 발 y+26)
+  function sofa() {
+    const c = off(92, 34), g = c.getContext('2d');
+    R(g, 6, 0, 80, 18, '#f2b8a6'); R(g, 6, 0, 80, 2, '#f8d3c6');
+    [[12, 6], [24, 11], [36, 5], [48, 10], [60, 6], [72, 11], [80, 4]].forEach(([x, y]) => { R(g, x, y, 3, 3, '#fff4b8'); R(g, x + 1, y + 1, 1, 1, '#ff8fab'); R(g, x + 3, y + 1, 1, 1, '#9fd8a8'); });
+    R(g, 10, 16, 72, 10, '#f4c3b3'); R(g, 10, 16, 72, 1, '#fbe0d6'); R(g, 35, 16, 1, 10, '#e39d8a'); R(g, 56, 16, 1, 10, '#e39d8a');
+    [[16, 20], [28, 19], [44, 21], [62, 19], [74, 21]].forEach(([x, y]) => R(g, x, y, 2, 2, '#fff4b8'));
+    R(g, 0, 8, 11, 20, '#e39d8a'); R(g, 81, 8, 11, 20, '#e39d8a'); R(g, 0, 8, 11, 2, '#f2b8a6'); R(g, 81, 8, 11, 2, '#f2b8a6');
+    R(g, 10, 26, 72, 4, '#d98a77'); R(g, 0, 28, 92, 2, '#c47662');
+    R(g, 3, 30, 3, 4, '#a87a5c'); R(g, 86, 30, 3, 4, '#a87a5c');
+    return c;
+  }
+  // 나무 의자 (앉은 발 y+20)
+  function woodChair() {
+    const c = off(18, 22), g = c.getContext('2d');
+    R(g, 2, 0, 14, 9, '#c99a7a'); R(g, 2, 0, 14, 1, '#e3bd9d'); R(g, 4, 3, 10, 1, '#a87a5c'); R(g, 4, 6, 10, 1, '#a87a5c');
+    R(g, 1, 9, 16, 5, '#e3bd9d'); R(g, 1, 9, 16, 1, '#f0cdb3'); R(g, 1, 13, 16, 1, '#c99a7a');
+    R(g, 2, 14, 2, 8, '#a87a5c'); R(g, 14, 14, 2, 8, '#a87a5c');
+    return c;
+  }
+  // 낮은 탁자: 보리차 잔 두 개와 귤 바구니
+  function lowTable() {
+    const c = off(50, 18), g = c.getContext('2d');
+    R(g, 0, 2, 50, 7, '#c99a7a'); R(g, 0, 2, 50, 1, '#e3bd9d'); R(g, 0, 9, 50, 3, '#a87a5c');
+    R(g, 3, 12, 3, 6, '#8a6650'); R(g, 44, 12, 3, 6, '#8a6650');
+    R(g, 6, 0, 5, 5, '#ffffff'); R(g, 6, 0, 5, 1, '#c98aa0'); R(g, 7, 1, 3, 2, '#e8b77a');
+    R(g, 38, 0, 5, 5, '#ffffff'); R(g, 38, 0, 5, 1, '#9fd8a8'); R(g, 39, 1, 3, 2, '#e8b77a');
+    R(g, 18, 1, 14, 5, '#d9a273'); R(g, 18, 1, 14, 1, '#e8c09a');
+    [[19, -1], [23, -2], [27, -1], [21, 0], [25, 0]].forEach(([x, y]) => { R(g, x, y + 1, 4, 3, '#ffa14a'); R(g, x + 1, y + 1, 1, 1, '#ffd29a'); });
+    return c;
+  }
+  // 브라운관 TV + 나무 장식장
+  function crtTv() {
+    const c = off(46, 48), g = c.getContext('2d');
+    R(g, 22, 0, 1, 8, '#8a7fa0'); R(g, 15, 0, 1, 6, '#8a7fa0'); R(g, 28, 1, 1, 7, '#8a7fa0'); R(g, 14, 0, 2, 1, '#c7b8c3'); R(g, 28, 0, 2, 1, '#c7b8c3'); // 토끼 귀 안테나
+    R(g, 5, 8, 36, 26, '#d9d0c4'); R(g, 5, 8, 36, 2, '#efe8de'); R(g, 39, 8, 2, 26, '#b9ae9f');
+    R(g, 8, 11, 24, 19, '#4d5a6b'); R(g, 9, 12, 22, 17, '#6f8aa3'); R(g, 10, 13, 6, 2, '#b9d3ea'); // 화면
+    R(g, 34, 12, 4, 4, '#8a7fa0'); R(g, 34, 18, 4, 4, '#8a7fa0'); R(g, 35, 25, 2, 1, '#ff6f91');
+    R(g, 0, 34, 46, 14, '#c99a7a'); R(g, 0, 34, 46, 1, '#e3bd9d'); R(g, 2, 37, 20, 9, '#b88866'); R(g, 24, 37, 20, 9, '#b88866');
+    R(g, 19, 41, 2, 2, '#fff2a8'); R(g, 25, 41, 2, 2, '#fff2a8');
+    return c;
+  }
+  // 낮은 장식장 (라디오·도시락·삐삐를 올려 둬요)
+  function sideboard() {
+    const c = off(104, 26), g = c.getContext('2d');
+    R(g, 0, 0, 104, 5, '#e3bd9d'); R(g, 0, 0, 104, 1, '#f0cdb3');
+    R(g, 2, 5, 100, 19, '#c99a7a'); for (let x = 4; x < 100; x += 25) { R(g, x, 8, 22, 13, '#b88866'); R(g, x + 10, 13, 2, 2, '#fff2a8'); }
+    R(g, 0, 24, 104, 2, '#a87a5c');
+    return c;
+  }
+  // 📼 카세트 라디오
+  function radio() {
+    const c = off(32, 20), g = c.getContext('2d');
+    R(g, 8, 0, 16, 2, '#6b5f78'); R(g, 8, 0, 2, 5, '#6b5f78'); R(g, 22, 0, 2, 5, '#6b5f78'); // 손잡이
+    R(g, 0, 4, 32, 16, '#c9c3d6'); R(g, 0, 4, 32, 2, '#e4e0ec'); R(g, 0, 19, 32, 1, '#9f96b3');
+    [[7, 12], [25, 12]].forEach(([x, y]) => { g.fillStyle = '#6b5f78'; g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill(); g.fillStyle = '#8a7fa0'; g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill(); R(g, x - 1, y - 1, 2, 2, '#4d4458'); });
+    R(g, 12, 8, 8, 8, '#4d4458'); R(g, 13, 9, 6, 5, '#ffd6e4'); R(g, 14, 11, 1, 1, '#4d4458'); R(g, 17, 11, 1, 1, '#4d4458'); // 카세트
+    R(g, 13, 16, 2, 2, '#ff6f91'); R(g, 17, 16, 2, 2, '#9fd8a8');
+    return c;
+  }
+  // 🍱 양은 도시락통 (노란 양은 + 젓가락)
+  function lunchbox() {
+    const c = off(24, 14), g = c.getContext('2d');
+    R(g, 1, 2, 22, 11, '#e8c15a'); R(g, 1, 2, 22, 2, '#fbe08a'); R(g, 1, 12, 22, 1, '#b8913a'); R(g, 1, 7, 22, 1, '#c9a24a');
+    R(g, 4, 3, 5, 1, '#fff6c8'); R(g, 0, 0, 24, 2, '#4d6b9a'); R(g, 10, 0, 4, 13, '#4d6b9a'); // 보자기 끈
+    R(g, 16, 0, 7, 1, '#c99a7a'); R(g, 15, 1, 8, 1, '#a87a5c'); // 젓가락
+    return c;
+  }
+  // 📟 삐삐와 폴더폰
+  function pager() {
+    const c = off(26, 16), g = c.getContext('2d');
+    R(g, 0, 6, 14, 9, '#4d4458'); R(g, 1, 7, 12, 4, '#a8d8a0'); R(g, 2, 8, 6, 1, '#4d6b4a'); R(g, 2, 10, 9, 1, '#4d6b4a'); R(g, 3, 12, 2, 2, '#8a7fa0'); R(g, 7, 12, 2, 2, '#8a7fa0');
+    R(g, 16, 0, 9, 7, '#c7b8e8'); R(g, 17, 1, 7, 5, '#bfe0f7'); R(g, 16, 7, 9, 1, '#8a7fa0'); R(g, 16, 8, 9, 8, '#d8ccff'); // 폴더폰
+    for (let y = 9; y < 15; y += 2) for (let x = 17; x < 24; x += 3) R(g, x, y, 2, 1, '#8a7fa0');
+    return c;
+  }
+  // ✉️ 빨간 우체통
+  function mailbox() {
+    const c = off(24, 44), g = c.getContext('2d');
+    R(g, 2, 2, 20, 26, '#e0564f'); R(g, 4, 0, 16, 3, '#e0564f'); R(g, 2, 2, 20, 2, '#f07a72'); R(g, 20, 2, 2, 26, '#b83c36');
+    R(g, 5, 8, 14, 3, '#3d2c3a'); R(g, 6, 15, 12, 7, '#f7f2ea'); R(g, 8, 17, 8, 1, '#e0564f'); R(g, 8, 19, 6, 1, '#c7b8c3');
+    R(g, 10, 28, 4, 12, '#b83c36'); R(g, 6, 40, 12, 3, '#8a3a35');
+    return c;
+  }
+  // 괘종시계 (시곗바늘은 room.clock, 추는 live에서 흔들어요)
+  function grandClock() {
+    const c = off(22, 66), g = c.getContext('2d');
+    R(g, 1, 0, 20, 4, '#8a5a3c'); R(g, 3, 4, 16, 18, '#a8714a'); R(g, 0, 62, 22, 4, '#8a5a3c');
+    g.fillStyle = '#fffdf6'; g.beginPath(); g.arc(11, 12, 7, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#c99a5a'; g.lineWidth = 1; g.beginPath(); g.arc(11, 12, 7.5, 0, Math.PI * 2); g.stroke();
+    R(g, 3, 22, 16, 40, '#a8714a'); R(g, 6, 25, 10, 30, '#5a3d2a'); R(g, 6, 25, 10, 1, '#c9956a'); // 추 창
+    R(g, 3, 22, 1, 40, '#c9956a'); R(g, 18, 22, 1, 40, '#7a4e33');
+    return c;
+  }
+  // 석유난로 + 양은 주전자
+  function stove() {
+    const c = off(26, 38), g = c.getContext('2d');
+    R(g, 7, 2, 12, 8, '#e8c15a'); R(g, 7, 2, 12, 2, '#fbe08a'); R(g, 10, 0, 6, 2, '#c9a24a'); R(g, 19, 4, 5, 2, '#c9a24a'); R(g, 3, 4, 4, 1, '#8a6650'); // 주전자
+    R(g, 2, 10, 22, 4, '#6b5f78'); R(g, 3, 14, 20, 20, '#d9d0c4'); R(g, 3, 14, 20, 2, '#efe8de'); R(g, 21, 14, 2, 20, '#b9ae9f');
+    R(g, 6, 18, 14, 10, '#5a3d2a'); for (let x = 7; x < 20; x += 3) R(g, x, 19, 1, 8, '#ff9a5a'); R(g, 6, 26, 14, 2, '#ffb36b'); // 불창
+    R(g, 1, 34, 24, 4, '#6b5f78');
+    return c;
+  }
+
+  window.S4A.props = { W, H, seeded, off, R, wall, planks, tiles, windowFrame, door, mat, bottomExit, plant, roundTable, desk, chair, cabinet, certCounter, dispenser, cafeCounter,
+    bench, sofa, woodChair, lowTable, crtTv, sideboard, radio, lunchbox, pager, mailbox, grandClock, stove };
 })();

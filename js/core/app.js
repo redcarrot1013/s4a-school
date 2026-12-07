@@ -39,9 +39,11 @@
     $('scene-help').textContent = p.help;
     const box = $('signs'); box.textContent = '';
     p.signs.forEach((sg) => {
-      // spot이 있으면 누를 수 있는 버튼 표지판 (누르면 걸어가서 열어요)
-      const s = document.createElement(sg.spot ? 'button' : 'div');
-      if (sg.spot) { s.type = 'button'; s.addEventListener('click', () => { s.blur(); indoor.act(sg.spot); }); }
+      // spot이나 open이 있으면 누를 수 있는 버튼 표지판 (spot은 걸어가서 열어요)
+      // open이 있으면 걸어가지 않고 바로 열어요
+      const press = sg.open || (sg.spot && (() => indoor.act(sg.spot)));
+      const s = document.createElement(press ? 'button' : 'div');
+      if (press) { s.type = 'button'; s.addEventListener('click', () => { s.blur(); press(); }); }
       if (sg.badge) s.dataset.badge = sg.badge;
       s.className = 'sign ' + sg.color; s.textContent = sg.text;
       s.style.left = sg.x + '%'; s.style.top = sg.y + '%';

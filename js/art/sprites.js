@@ -89,11 +89,35 @@
     '..........O...........'
   ];
 
+  // ---------- 앉은 자세 (시안 A안 확정: 팔은 몸 옆, 손은 무릎 위, 발바닥이 쏙) ----------
+  const SIT_BODY = [
+    '.....OBBBBBBBBO.....',
+    '...OOBBLLLLLLBBOO...',
+    '..OBBOBLLLLLLBOBBO..',
+    '..OLLOBBLLLLBBOLLO..',
+    '...OOOBBBBBBBBOOO...',
+    '....OAAAOOOOAAAO....',
+    '.....OOO....OOO.....'
+  ];
+  // 머리 줄 (위 장식 + 0~12줄). 졸 때는 눈을 감아요 (5·7줄 눈은 털색, 6줄은 진한 선)
+  function headRows(def, closed) {
+    const rows = BASE.slice(0, 13);
+    Object.keys(def.over).forEach((k) => { if (Number(k) < 13) rows[Number(k)] = def.over[k]; });
+    if (closed) for (let r = 5; r <= 7; r++) rows[r] = rows[r].replace(/[WEG]/g, r === 6 ? 'E' : 'B');
+    return def.top.concat(rows);
+  }
+
   window.S4A = window.S4A || {};
-  window.S4A.CHARACTERS = DEFS.map((d) => ({
-    id: d.id, name: d.name, kind: d.kind,
-    canvas: (scale) => paint(rowsFor(d), Object.assign({}, COMMON, d.pal), scale)
-  }));
+  window.S4A.CHARACTERS = DEFS.map((d) => {
+    const pal = Object.assign({}, COMMON, d.pal);
+    let sit = null;
+    return {
+      id: d.id, name: d.name, kind: d.kind,
+      canvas: (scale) => paint(rowsFor(d), pal, scale),
+      // 앉은 모습 조각: 머리(눈 뜸·감음)와 앉은 몸. 머리는 꾸벅일 때 따로 움직여요
+      sitParts: () => sit || (sit = { head: paint(headRows(d, false), pal), headZ: paint(headRows(d, true), pal), body: paint(SIT_BODY, pal) })
+    };
+  });
   window.S4A.paint = paint;
   window.S4A.umbrella = () => paint(UMBRELLA, { O: '#6b4f5c', P: '#ffb3d1', Q: '#ffffff' }, 1);
 })();

@@ -35,6 +35,7 @@
     const moveBy = (dx, dy) => Wk.moveBy(state, blocked, dx, dy);
     const findPath = (from, to) => Wk.findPath(blocked, from, to, W, H); // 가구를 돌아가는 길
     function walkTo(target, onArrive) {
+      Wk.standUp(state); // 앉아 있었으면 먼저 일어나요
       state.path = findPath(state.pos, target);
       state.target = state.path.shift();
       state.onArrive = onArrive || null;
@@ -47,6 +48,7 @@
     }
     function update(dt) {
       const speed = 64 * dt, [dx, dy] = Wk.keyDir(state.keys);
+      if ((dx || dy) && state.sit) Wk.standUp(state); // 움직이면 일어나요
       let moved = 0;
       if (dx || dy) {
         state.target = null; state.path = null; state.onArrive = null;
@@ -73,6 +75,7 @@
         Wk.footstep(state, moved);
         if (checkExits()) return;
       }
+      Wk.updateSit(state, dt, room(state.scene).seats); // 의자 앞에서 멈추면 앉기, 졸기
       const now = performance.now();
       state.footprints = state.footprints.filter((f) => now - f.t < 5000);
       drops.forEach((d) => { d.y += d.v * dt * (state.weather === 'snow' ? 0.15 : 1); d.x += (state.weather === 'storm' ? 40 : 6) * dt; if (d.y > 60) { d.y = -2; d.x = Math.random() * W; } });
@@ -141,6 +144,7 @@
     }
     function drawChar() {
       if (!state.sprite) return;
+      if (state.sit) { Wk.drawSitting(ctx, state, state.parts); return; }
       const p = state.pos, { sx, sy, hop } = Wk.bounce(state); // 숨쉬기·걷기·점프
       ctx.fillStyle = 'rgba(75,59,107,0.2)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 8, 2.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.drawImage(state.sprite, p.x - 10 * sx, p.y - 25 * sy - hop, 20 * sx, 25 * sy);
@@ -148,6 +152,7 @@
     // 가까이 가면 물건 위에 말풍선(!)이 통통
     function drawHints() {
       room(state.scene).spots.forEach((it) => {
+        if (it.hint === false) return;
         const near = Math.hypot(state.pos.x - it.stand.x, state.pos.y - it.stand.y) < 40;
         // 진한 분홍 말풍선 + 흰 느낌표, 통통 튀고 둘레가 반짝 퍼져요
         const x = Math.round(it.rect.x + it.rect.w / 2), y = Math.round(it.rect.y + 22 + Math.abs(Math.sin(state.t * 4)) * -4);
@@ -190,8 +195,9 @@
       drawSunPatches();
       drawFootprints();
       const things = sc.props.map((p, i) => ({ y: p.sort, draw: () => ctx.drawImage(propImg(state.scene, i), p.x, p.y) }));
-      things.push({ y: state.pos.y, draw: drawChar });
+      things.push({ y: state.sit ? state.sit.seat.z : state.pos.y, draw: drawChar });
       things.sort((a, b) => a.y - b.y).forEach((o) => o.draw());
+      if (sc.live) sc.live(ctx, state); // 방마다 움직이는 것 (주전자 김, 추억 상자 …)
       drawHints();
       drawLights();
     }
@@ -214,6 +220,8 @@
       const sc = room(state.scene);
       const it = sc.spots.find((i) => x > i.rect.x && x < i.rect.x + i.rect.w && y > i.rect.y && y < i.rect.y + i.rect.h);
       if (it) { walkTo({ ...it.stand }, () => it.open()); return; }
+      const seat = Wk.seatAt(sc.seats, x, y);
+      if (seat) { walkTo({ ...seat.stand }, () => Wk.sit(state, seat)); return; }
       const d = sc.doors.find((dd) => x > dd.x && x < dd.x + dd.w && y < 96);
       if (d) { walkTo({ x: d.x + d.w / 2, y: 92 }, () => ui.onExit(d.to, state.scene)); return; }
       if (y > 284 && x > 216 && x < 264) { walkTo({ x: 240, y: 297 }, () => ui.onExit(room(state.scene).exit, state.scene)); return; }
@@ -223,7 +231,7 @@
 
     return {
       enter(scene, from) {
-        state.scene = scene; state.active = true; state.target = null; state.path = null; state.onArrive = null; state.footprints = []; state.keys = {};
+        state.scene = scene; state.active = true; state.target = null; state.path = null; state.onArrive = null; state.footprints = []; state.keys = {}; state.sit = null; state.seatLock = null;
         const sp = room(scene).spawn[from] || room(scene).spawn.hall || room(scene).spawn.yard;
         state.pos = { ...sp };
       },
@@ -234,7 +242,7 @@
         if (it && state.active) walkTo({ ...it.stand }, () => it.open());
       },
       _debug: () => state,
-      setCharacter(ch) { state.sprite = ch.canvas(1); },
+      setCharacter(ch) { state.sprite = ch.canvas(1); state.parts = ch.sitParts(); },
       setWeather(k) { state.weather = k; },
       setSeason(s) { state.season = s; },
       setSun(sun, phase, clock) { state.sun = sun; state.phase = phase; if (clock) state.clock = clock; }

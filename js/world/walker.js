@@ -18,6 +18,7 @@
     window.addEventListener('keydown', (e) => {
       if (e.code !== 'Space' || !isActive() || e.repeat || /^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY|A)$/.test(document.activeElement.tagName) || popupOpen()) return;
       e.preventDefault();
+      standUp(state); // 앉아 있었으면 폴짝 뛰며 일어나요
       if (!(state.jumpAt >= 0) || state.t - state.jumpAt > JUMP) state.jumpAt = state.t;
     });
     window.addEventListener('blur', () => { state.keys = {}; });
@@ -106,5 +107,59 @@
     return path.length ? path : [to];
   }
 
-  window.S4A.walker = { JUMP, bindKeys, keyDir, moveBy, footstep, lift, bounce, findPath };
+  // ---------- 앉기 ----------
+  // 방 블록의 seats: [{ x, y(앉았을 때 발 위치), stand: { x, y }(의자 앞), z(그리는 순서) }]
+  // 의자를 누르면 걸어가서 앉고, 의자 앞에서 0.5초 멈추면 저절로 앉아요.
+  // 움직이면 일어나고, 스페이스바는 폴짝 뛰며 일어나요.
+  // 앉은 지 3초 뒤 처음 졸고, 그 뒤로는 6~12초마다 꾸벅꾸벅 (2.4초 동안)
+  const AUTO_SIT = 0.5, FIRST_DOZE = 3, DOZE = 2.4;
+  const nextDoze = (t) => t + 6 + Math.random() * 6;
+  function sit(state, seat) {
+    state.sit = { seat, doze: state.t + FIRST_DOZE };
+    state.pos = { x: seat.x, y: seat.y };
+    state.target = null; state.path = null; state.onArrive = null; state.idle = 0;
+  }
+  function standUp(state) {
+    if (!state.sit) return false;
+    state.pos = { x: state.sit.seat.stand.x, y: state.sit.seat.stand.y };
+    state.seatLock = state.sit.seat; // 일어난 자리에서 바로 다시 앉지 않게
+    state.sit = null; state.idle = 0;
+    return true;
+  }
+  // 매 장면마다: 졸기 시간표, 의자 앞에서 멈추면 앉기
+  function updateSit(state, dt, seats) {
+    const s = state.sit;
+    if (s) {
+      if (state.t > s.doze + DOZE) s.doze = nextDoze(s.doze + DOZE);
+      return;
+    }
+    if (state.seatLock && Math.hypot(state.pos.x - state.seatLock.stand.x, state.pos.y - state.seatLock.stand.y) > 12) state.seatLock = null;
+    const near = !state.moving && !state.target && (seats || []).find((st) => st !== state.seatLock && Math.hypot(state.pos.x - st.stand.x, state.pos.y - st.stand.y) < 8);
+    state.idle = near ? (state.idle || 0) + dt : 0;
+    if (near && state.idle >= AUTO_SIT) sit(state, near);
+  }
+  // 누른 곳에 의자가 있나요
+  function seatAt(seats, x, y) {
+    return (seats || []).find((st) => x > st.x - 9 && x < st.x + 9 && y > st.y - 22 && y < st.y + 2);
+  }
+  // 앉은 모습 그리기: 숨쉬기(1칸), 졸 때 눈 감고 고개 꾸벅 + z
+  function drawSitting(ctx, state, parts) {
+    const p = state.pos, s = state.sit, t = state.t;
+    const dozing = t >= s.doze && t < s.doze + DOZE;
+    const k = dozing ? (t - s.doze) / DOZE : 0;
+    const nod = dozing ? (Math.sin(k * Math.PI * 3) > 0 ? 2 : 1) : 0;
+    const breath = Math.round((Math.sin(t * 2.6) + 1) / 2);
+    const body = parts.body, head = dozing ? parts.headZ : parts.head;
+    const bx = Math.round(p.x - 10), top = Math.round(p.y) - body.height;
+    ctx.fillStyle = 'rgba(75,59,107,0.18)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 8, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(body, bx, top);
+    ctx.drawImage(head, bx, top - head.height + 1 + nod - breath);
+    if (dozing) {
+      ctx.save(); ctx.fillStyle = '#8a7fa0'; ctx.font = '8px Galmuri9, monospace'; ctx.globalAlpha = 1 - k;
+      ctx.fillText('z', p.x + 12 + k * 4, top - 8 - k * 5); ctx.fillText('z', p.x + 17 + k * 5, top - 13 - k * 5);
+      ctx.restore();
+    }
+  }
+
+  window.S4A.walker = { JUMP, bindKeys, keyDir, moveBy, footstep, lift, bounce, findPath, sit, standUp, updateSit, seatAt, drawSitting };
 })();

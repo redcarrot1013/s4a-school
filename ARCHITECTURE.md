@@ -71,15 +71,15 @@
 | `index.html` | 건물 틀 | 화면 뼈대, 스크립트 순서 |
 | `js/core/app.js` | 건물 틀 | 방 목록으로 탭·표지판 만들기, 방 이동(페이드), 시계·날씨·음악·방문자 수·새 글 표시 연결 |
 | `js/core/rooms.js` | 블록 판 | `S4A.rooms.add(room)` / `get(id)` / `list()` |
-| `js/core/store.js` | 창고지기 | `list(board)`, `add(board, item, pw)`, `remove(board, id, pw)`. 게시판 이름: `guestbook`(글쓴이 비번), `notice`(관리자 비번), `office`(읽기만). 시험 모드(이 컴퓨터) / 시트 모드 |
+| `js/core/store.js` | 창고지기 | `list(board)`, `add(board, item, pw)`, `remove(board, id, pw)`. 게시판 이름: `guestbook`·`memories`·`comments`(글쓴이 비번), `notice`(관리자 비번), `requests`(누구나 쓰고 관리자가 지움), `office`(읽기만). `like`, `pendingPhotos`, `approvePhoto`, `lounge`(소품·상자·사진확인방식). 시험 모드(이 컴퓨터) / 시트 모드 |
 | `js/core/sky.js`, `bgm.js`, `config.js` | 하늘·음악 | 해 위치, 김해 날씨, 계절 / 8비트 음악 / 시트 주소 |
 | `js/art/*.js` | 화가 | `sprites.js`(캐릭터), `art.js`(건물·나무), `drinks.js`(음료), `props.js`(실내 소품과 벽·바닥 그리기 도구) |
-| `js/world/walker.js` | 걷기 선생님 | 키보드(방향키·WASD·스페이스 점프), 한 걸음, 발자국, 점프 높이, 길찾기(6칸 격자). 운동장·실내 공용. 앉기는 4단계에서 |
+| `js/world/walker.js` | 걷기 선생님 | 키보드(방향키·WASD·스페이스 점프), 한 걸음, 발자국, 점프 높이, 길찾기(6칸 격자), 앉기(의자 누르기, 의자 앞 0.5초 멈추면 자동, 3초 뒤 첫 졸기, 6~12초마다 꾸벅). 운동장·실내 공용 |
 | `js/world/yard.js` | 장면 | 운동장 그리기(날씨, 그림자, 나무, 계절) |
 | `js/world/indoor.js` | 장면 | 실내 방 그리기(창밖 하늘, 햇빛, 조명, 말풍선), 방 블록을 읽어서 그림 |
-| `js/rooms/*.js` | 방 블록 | `yard.js`, `hall.js`, `office.js`, `cafe.js` (+ 다음에 `lounge.js`). 방마다 파일 하나, `index.html`에 끼운 순서가 탭 순서 |
-| `js/boards/*.js` | 게시판 친구 | `board.js`(공용: 창·알림·NEW·빨간 숫자, `S4A.boards.add/open`), `guestbook.js`, `notices.js`, `office-info.js` (+ 다음에 `memories.js`) |
-| `apps-script/Code.gs` | 우체부 | `BOARDS` 목록 한 곳에서 시트 탭·칸·권한을 정함 |
+| `js/rooms/*.js` | 방 블록 | `yard.js`, `hall.js`, `office.js`, `cafe.js` , `lounge.js`. 방마다 파일 하나, `index.html`에 끼운 순서가 탭 순서 |
+| `js/boards/*.js` | 게시판 친구 | `board.js`(공용: 창·알림·NEW·빨간 숫자, `S4A.boards.add/open`), `guestbook.js`, `notices.js`, `office-info.js` , `memories.js`(추억: 사진·❤️·댓글), `requests.js`(소품 요청함) |
+| `apps-script/Code.gs` | 우체부 | `BOARDS` 목록 한 곳에서 시트 탭·칸·권한을 정함. 추억 사진은 드라이브 "S4A 추억 사진" 폴더(비공개 → 관리자 공개 시 링크 공유) |
 
 ### 방 블록 모양
 ```js
@@ -93,7 +93,7 @@ S4A.rooms.add({
   doors: [/* 위쪽 벽의 문: { x, w, to } */],
   exit: 'hall',                   // 아래 매트로 나가면 가는 곳
   spawn: { hall: { x: 240, y: 278 } },
-  seats: [{ x: 150, y: 190 }],    // 4단계에서 걷기 선생님이 읽어요
+  seats: [{ x: 150, y: 190 }],    // 걷기 선생님이 읽어요 (z: 앉았을 때 그리는 순서)
   spots: [{ id: 'radio', rect: {}, stand: {}, open: () => S4A.boards.open('memories', { topic: 'radio' }) }],
   signs: [{ text: '📼 노래 추억', color: 'action', x: 30, y: 40, spot: 'radio', badge: 'memories' }],
   lamps: [{ x, y }]               // 저녁·밤에 켜지는 불빛

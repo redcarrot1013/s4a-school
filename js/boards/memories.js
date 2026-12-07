@@ -11,6 +11,11 @@
   // 주제: 소품 5개 + 관리자가 연 추억 상자
   const topics = () => store.lounge.props.concat(store.lounge.boxes.filter((b) => b.open));
   const topicOf = (id) => topics().find((t) => t.id === id);
+  // 주제를 고르면 휴게실의 그 물건이 띠용 (소품은 같은 이름, 추억 상자는 box1~3)
+  function hopTopic(id) {
+    const i = store.lounge.boxes.findIndex((b) => b.id === id);
+    if (S._scenes) S._scenes.indoor.pick(i >= 0 ? 'box' + (i + 1) : id);
+  }
   function who(e) {
     const job = e.job === '외부업체' && e.jobText ? `외부업체(${e.jobText})` : e.job === '비밀' ? '비밀 🤫' : e.job;
     return `${job || '비밀 🤫'} · ${e.name || '익명'}`;
@@ -51,7 +56,7 @@
     // 주제 고르기
     const chips = el('div', { class: 'mem-topics', role: 'group', 'aria-label': '추억 주제' },
       el('button', { class: 'pix small', type: 'button', 'aria-pressed': String(!current), text: '전체', onclick: () => openList({ topic: null }) }),
-      topics().map((x) => el('button', { class: 'pix small', type: 'button', 'aria-pressed': String(current === x.id), text: `${x.icon} ${x.name}`, onclick: () => openList({ topic: x.id }) })));
+      topics().map((x) => el('button', { class: 'pix small', type: 'button', 'aria-pressed': String(current === x.id), text: `${x.icon} ${x.name}`, onclick: () => { hopTopic(x.id); openList({ topic: x.id }); } })));
 
     const list = el('ul', { class: 'mem-list' });
     if (!posts.length) list.appendChild(el('li', { class: 'empty', text: t ? `아직 "${t.topic || t.name}" 추억이 없어요. 첫 이야기를 남겨 주세요!` : '아직 추억이 없어요. 소품을 누르고 첫 이야기를 남겨 주세요!' }));

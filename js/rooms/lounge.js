@@ -8,8 +8,8 @@
   const FLAG = ['#ff6f91', '#7fb8ff', '#ffd36e', '#9ff0c8', '#c9b8ff', '#ffb36b'];
   // 만국기: 평소엔 가만히, 누르면 1.6초 동안 펄럭펄럭
   function drawFlags(ctx, st) {
-    const p = st.picked, k = p && p.id === 'flags' ? (st.t - p.at) / 1.6 : 1;
-    const amp = k < 1 ? 1 - k : 0;
+    const p = st.picked;
+    const amp = p && p.id === 'flags' && st.t < p.end ? Math.min(1, (p.end - st.t) / 1.4) : 0;
     const sag = (x) => 4 + Math.sin((x - 4) / 372 * Math.PI) * 6 + amp * Math.sin(st.t * 9 - x / 30) * 2;
     ctx.strokeStyle = '#8a7fa0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4, sag(4));
     for (let x = 4; x <= 376; x += 4) ctx.lineTo(x, sag(x));

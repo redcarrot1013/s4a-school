@@ -15,14 +15,19 @@
       active: false, scene: 'hall', weather: 'clear', phase: 'day', season: 'summer', sun: { alt: 40, az: 180 }, clock: { h: 12, m: 0 },
       sprite: null, pos: { x: 240, y: 278 }, target: null, onArrive: null, keys: {}, moving: false, walked: 0, step: 0, footprints: [], t: 0, picked: null
     };
-    // 고른 물건이 제자리에서 띠용띠용 (작게 3번, 점점 작아져요)
+    // 고른 물건이 제자리에서 띠용띠용 (0.47초에 한 번씩 작게 뛰고, 끝날 때 점점 작아져요)
+    // 뛰는 중에 또 누르면 멈추지 않고 이어서 더 뛰어요
     state.hop = (id) => {
       const p = state.picked;
-      if (!id || !p || p.id !== id) return 0;
-      const k = (state.t - p.at) / 1.4;
-      return k >= 1 ? 0 : Math.round(Math.abs(Math.sin(k * Math.PI * 3)) * 4 * (1 - k));
+      if (!id || !p || p.id !== id || state.t >= p.end) return 0;
+      const k = state.t - p.at, fade = Math.min(1, (p.end - state.t) / 1.4);
+      return Math.round(Math.abs(Math.sin(k / 1.4 * Math.PI * 3)) * 4 * fade);
     };
-    const pick = (it) => { state.picked = { id: it.id, at: state.t }; };
+    const pick = (it) => {
+      const p = state.picked, id = it.id || it;
+      if (p && p.id === id && state.t < p.end) p.end = Math.min(p.end + 1.4, state.t + 4.2);
+      else state.picked = { id, at: state.t, end: state.t + 1.4 };
+    };
     const cache = {};
     const bgOf = (id) => cache[`bg${id}`] || (cache[`bg${id}`] = (() => { const c = off(W, H); room(id).draw(c.getContext('2d'), seeded(17)); return c; })());
     const propImg = (id, i) => cache[`p${id}${i}`] || (cache[`p${id}${i}`] = room(id).props[i].img());
@@ -251,6 +256,7 @@
         if (it && state.active) pick(it);
         if (it && state.active) walkTo({ ...it.stand }, () => it.open());
       },
+      pick(id) { if (id) pick(id); }, // 게시판에서 주제를 골라도 그 물건이 띠용
       _debug: () => state,
       setCharacter(ch) { state.sprite = ch.canvas(1); state.parts = ch.sitParts(); },
       setWeather(k) { state.weather = k; },

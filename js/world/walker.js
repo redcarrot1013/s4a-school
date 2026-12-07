@@ -7,7 +7,7 @@
   const popupOpen = () => document.querySelector('.modal:not([hidden]), .picker:not([hidden])');
 
   // 방향키 + WASD (한글 입력 상태여도 자판 위치로 알아봐요), 스페이스바 점프
-  function bindKeys(state, isActive) {
+  function bindKeys(state, isActive, canvas) {
     window.addEventListener('keydown', (e) => {
       const dir = DIR[e.code] || DIR[e.key];
       if (!isActive() || !dir || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || popupOpen()) return;
@@ -18,9 +18,10 @@
     window.addEventListener('keydown', (e) => {
       if (e.code !== 'Space' || !isActive() || e.repeat || /^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY|A)$/.test(document.activeElement.tagName) || popupOpen()) return;
       e.preventDefault();
-      standUp(state); // 앉아 있었으면 폴짝 뛰며 일어나요
-      if (!(state.jumpAt >= 0) || state.t - state.jumpAt > JUMP) state.jumpAt = state.t;
+      jump(state);
     });
+    // 화면을 마우스로 두 번 딸깍(더블클릭)해도 점프
+    if (canvas) canvas.addEventListener('dblclick', (e) => { if (!isActive()) return; e.preventDefault(); jump(state); });
     window.addEventListener('blur', () => { state.keys = {}; });
   }
 
@@ -119,6 +120,10 @@
     state.pos = { x: seat.x, y: seat.y };
     state.target = null; state.path = null; state.onArrive = null; state.idle = 0;
   }
+  function jump(state) {
+    standUp(state); // 앉아 있었으면 폴짝 뛰며 일어나요
+    if (!(state.jumpAt >= 0) || state.t - state.jumpAt > JUMP) state.jumpAt = state.t;
+  }
   function standUp(state) {
     if (!state.sit) return false;
     state.pos = { x: state.sit.seat.stand.x, y: state.sit.seat.stand.y };
@@ -161,5 +166,5 @@
     }
   }
 
-  window.S4A.walker = { JUMP, bindKeys, keyDir, moveBy, footstep, lift, bounce, findPath, sit, standUp, updateSit, seatAt, drawSitting };
+  window.S4A.walker = { JUMP, bindKeys, jump, keyDir, moveBy, footstep, lift, bounce, findPath, sit, standUp, updateSit, seatAt, drawSitting };
 })();

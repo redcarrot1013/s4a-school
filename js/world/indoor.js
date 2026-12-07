@@ -16,18 +16,13 @@
       sprite: null, pos: { x: 240, y: 278 }, target: null, onArrive: null, keys: {}, moving: false, walked: 0, step: 0, footprints: [], t: 0, picked: null
     };
     // 고른 물건이 제자리에서 띠용띠용 (0.47초에 한 번씩 작게 뛰고, 끝날 때 점점 작아져요)
-    // 뛰는 중에 또 누르면 멈추지 않고 이어서 더 뛰어요
     state.hop = (id) => {
       const p = state.picked;
       if (!id || !p || p.id !== id || state.t >= p.end) return 0;
       const k = state.t - p.at, fade = Math.min(1, (p.end - state.t) / 1.4);
       return Math.round(Math.abs(Math.sin(k / 1.4 * Math.PI * 3)) * 4 * fade);
     };
-    const pick = (it) => {
-      const p = state.picked, id = it.id || it;
-      if (p && p.id === id && state.t < p.end) p.end = Math.min(p.end + 1.4, state.t + 4.2);
-      else state.picked = { id, at: state.t, end: state.t + 1.4 };
-    };
+    const pick = (it) => { state.picked = { id: it.id || it, at: state.t, end: state.t + 1.4 }; };
     const cache = {};
     const bgOf = (id) => cache[`bg${id}`] || (cache[`bg${id}`] = (() => { const c = off(W, H); room(id).draw(c.getContext('2d'), seeded(17)); return c; })());
     const propImg = (id, i) => cache[`p${id}${i}`] || (cache[`p${id}${i}`] = room(id).props[i].img());
@@ -241,7 +236,7 @@
       if (y > 284 && x > 216 && x < 264) { walkTo({ x: 240, y: 297 }, () => ui.onExit(room(state.scene).exit, state.scene)); return; }
       walkTo({ x: Math.max(10, Math.min(W - 10, x)), y: Math.max(102, Math.min(292, y)) });
     });
-    Wk.bindKeys(state, () => state.active); // 방향키·WASD·스페이스 점프
+    Wk.bindKeys(state, () => state.active, canvas); // 방향키·WASD·스페이스 점프
 
     return {
       enter(scene, from) {

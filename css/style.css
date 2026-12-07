@@ -87,7 +87,7 @@ body {
 
 /* ---------- 학교 화면 ---------- */
 .stage { position: relative; line-height: 0; border: 2px solid var(--line); overflow: hidden; }
-.stage canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; cursor: pointer; }
+.stage canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .fade { position: absolute; inset: 0; background: #fff7fb; opacity: 0; pointer-events: none; transition: opacity 0.28s; }
 .fade.on { opacity: 1; }
 

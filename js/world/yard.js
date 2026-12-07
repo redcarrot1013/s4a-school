@@ -474,7 +474,7 @@
       state.enterOnArrive = false;
       state.target = { x: Math.max(10, Math.min(W - 10, p.x)), y: Math.max(94, Math.min(H - 4, p.y)) };
     });
-    Wk.bindKeys(state, () => active); // 방향키·WASD·스페이스 점프
+    Wk.bindKeys(state, () => active, canvas); // 방향키·WASD·스페이스 점프
 
     return {
       setCharacter(ch) { state.char = ch; state.sprite = ch.canvas(1); },

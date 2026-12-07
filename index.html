@@ -27,8 +27,6 @@
       <p class="motto"><span class="muted">오늘의 한마디</span><br><b id="motto">케세라세라</b></p>
       <div class="news" id="news" hidden aria-live="polite">
         <div class="news-head">✨ 새 소식</div>
-        <button type="button" class="news-item" id="news-notice" hidden>📌 공지사항 <span class="new-tag">NEW</span> <b></b></button>
-        <button type="button" class="news-item" id="news-guestbook" hidden>☕ 방명록 <span class="new-tag">NEW</span> <b></b></button>
       </div>
       <ul class="status" aria-live="polite">
         <li id="st-time">--:--</li>
@@ -60,13 +58,8 @@
       <p class="help">🖱️ 가고 싶은 곳을 누르면 걸어가요. ⌨️ 방향키나 W·A·S·D 키로도 움직이고, 스페이스바로 점프해요. 분홍색 <b>👆 표지판</b>이나 <b>!</b> 표시를 누르면 열려요.</p>
     </section>
 
-    <!-- 오른쪽: 메뉴 탭 -->
-    <nav class="tabs" aria-label="장소 이동">
-      <button class="tab t-yard" data-go="yard" aria-current="page">운동장</button>
-      <button class="tab t-hall" data-go="hall">복도</button>
-      <button class="tab t-office" data-go="office">행정실</button>
-      <button class="tab t-cafe" data-go="cafe">카페</button>
-    </nav>
+    <!-- 오른쪽: 메뉴 탭 (js/rooms/ 에 끼운 방으로 app.js가 만들어요) -->
+    <nav class="tabs" aria-label="장소 이동"></nav>
   </div>
 
   <details class="pixel-box panel" id="preview-panel" hidden>
@@ -121,16 +114,32 @@
   </div>
 </div>
 
-<script src="js/sprites.js"></script>
-<script src="js/drinks.js"></script>
-<script src="js/sky.js"></script>
-<script src="js/art.js"></script>
-<script src="js/schoolyard.js"></script>
-<script src="js/indoor.js"></script>
-<script src="js/config.js"></script>
-<script src="js/store.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/bgm.js"></script>
-<script src="js/main.js"></script>
+<!-- 화가 -->
+<script src="js/art/sprites.js"></script>
+<script src="js/art/drinks.js"></script>
+<script src="js/core/sky.js"></script>
+<script src="js/art/art.js"></script>
+<script src="js/art/props.js"></script>
+<!-- 창고지기 + 블록 판 -->
+<script src="js/core/config.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/rooms.js"></script>
+<!-- 걷기 선생님 + 장면 -->
+<script src="js/world/walker.js"></script>
+<script src="js/world/yard.js"></script>
+<script src="js/world/indoor.js"></script>
+<!-- 게시판 친구 -->
+<script src="js/boards/board.js"></script>
+<script src="js/boards/guestbook.js"></script>
+<script src="js/boards/notices.js"></script>
+<script src="js/boards/office-info.js"></script>
+<!-- 방 블록 (끼운 순서 = 메뉴 탭 순서) -->
+<script src="js/rooms/yard.js"></script>
+<script src="js/rooms/hall.js"></script>
+<script src="js/rooms/office.js"></script>
+<script src="js/rooms/cafe.js"></script>
+<!-- 음악 + 건물 틀 -->
+<script src="js/core/bgm.js"></script>
+<script src="js/core/app.js"></script>
 </body>
 </html>

@@ -55,12 +55,11 @@
     return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
   }
 
+  const newId = () => Date.now().toString(36);
+
   const store = {
     remote: !!URL_,
     get motto() { return data.motto; },
-    get guestbook() { return data.guestbook; },
-    get notices() { return data.notices; },
-    get office() { return data.office; },
     get visits() { return data.visits; },
     onChange(fn) { listeners.push(fn); },
     hash,
@@ -91,19 +90,38 @@
       c.today = (c.today || 0) + 1; c.total = (c.total || 0) + 1;
       L.write('s4a-visits', c); L.load();
     },
-    async addGuestbook(entry, pw) {
-      const pwHash = await hash('s4a-guestbook:' + pw);
-      if (URL_) return (await post({ action: 'guestbook.add', entry, pwHash })).ok;
-      const all = L.read('s4a-guestbook', []);
-      all.unshift(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), pw: pwHash }, entry));
-      L.write('s4a-guestbook', all); L.load(); return true;
+    // ---------- 게시판 공용: list / add / remove ----------
+    // board: 'guestbook'(방명록, 글쓴이 비밀번호) · 'notice'(공지, 관리자 비밀번호) · 'office'(행정실 안내, 읽기만)
+    list(board) { return { guestbook: data.guestbook, notice: data.notices, office: data.office }[board] || []; },
+    async add(board, item, pw) {
+      if (board === 'guestbook') {
+        const pwHash = await hash('s4a-guestbook:' + pw);
+        if (URL_) return (await post({ action: 'guestbook.add', entry: item, pwHash })).ok;
+        const all = L.read('s4a-guestbook', []);
+        all.unshift(Object.assign({ id: newId() + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), pw: pwHash }, item));
+        L.write('s4a-guestbook', all); L.load(); return true;
+      }
+      if (board === 'notice') {
+        if (URL_) return (await post({ action: 'notice.add', adminPw: pw, title: item.title, body: item.body })).ok;
+        const all = L.read('s4a-notices', []);
+        all.unshift({ id: newId(), title: item.title, body: item.body, at: new Date().toISOString() });
+        L.write('s4a-notices', all); L.load(); return true;
+      }
+      throw new Error('쓸 수 없는 게시판: ' + board);
     },
-    async deleteGuestbook(id, pw) {
-      const pwHash = await hash('s4a-guestbook:' + pw);
-      if (URL_) return (await post({ action: 'guestbook.delete', id, pwHash })).ok;
-      const all = L.read('s4a-guestbook', []), i = all.findIndex((e) => e.id === id);
-      if (i < 0 || all[i].pw !== pwHash) return false;
-      all.splice(i, 1); L.write('s4a-guestbook', all); L.load(); return true;
+    async remove(board, id, pw) {
+      if (board === 'guestbook') {
+        const pwHash = await hash('s4a-guestbook:' + pw);
+        if (URL_) return (await post({ action: 'guestbook.delete', id, pwHash })).ok;
+        const all = L.read('s4a-guestbook', []), i = all.findIndex((e) => e.id === id);
+        if (i < 0 || all[i].pw !== pwHash) return false;
+        all.splice(i, 1); L.write('s4a-guestbook', all); L.load(); return true;
+      }
+      if (board === 'notice') {
+        if (URL_) return (await post({ action: 'notice.delete', adminPw: pw, id })).ok;
+        L.write('s4a-notices', L.read('s4a-notices', []).filter((n) => n.id !== id)); L.load(); return true;
+      }
+      throw new Error('지울 수 없는 게시판: ' + board);
     },
     // 관리자: 시트 모드는 시트 "설정"의 관리자암호, 시험 모드는 처음 넣은 암호
     adminIsNew() { return !URL_ && !localStorage.getItem('s4a-admin-pw'); },
@@ -112,16 +130,6 @@
       const h = await hash('admin:' + adminPw);
       if (!localStorage.getItem('s4a-admin-pw')) localStorage.setItem('s4a-admin-pw', h);
       return localStorage.getItem('s4a-admin-pw') === h;
-    },
-    async addNotice(adminPw, title, body) {
-      if (URL_) return (await post({ action: 'notice.add', adminPw, title, body })).ok;
-      const all = L.read('s4a-notices', []);
-      all.unshift({ id: Date.now().toString(36), title, body, at: new Date().toISOString() });
-      L.write('s4a-notices', all); L.load(); return true;
-    },
-    async deleteNotice(adminPw, id) {
-      if (URL_) return (await post({ action: 'notice.delete', adminPw, id })).ok;
-      L.write('s4a-notices', L.read('s4a-notices', []).filter((n) => n.id !== id)); L.load(); return true;
     }
   };
   S.store = store;

@@ -1,41 +1,33 @@
-// 화면 연결: 장소 이동, 캐릭터 고르기, 시계·날씨, 방문자 수, 배경음악, 미리보기
+// 건물 틀: 블록 판에 끼운 방으로 메뉴 탭·표지판을 만들고, 방 사이 이동, 캐릭터 고르기,
+// 시계·날씨·음악, 방문자 수, 새 글 표시를 이어 줘요
 (function () {
   const S = window.S4A;
   const $ = (id) => document.getElementById(id);
-  const ui = S.ui;
+  const ui = S.ui, boards = S.boards;
   ui.setupModal();
 
-  // ---------- 장소 ----------
-  const PLACES = {
-    yard: { title: 'S4A 운동장', help: '현관문을 누르면 건물로 들어가요',
-      signs: [['S4A 학교', 'pink', 50, 9], ['현관 → 복도', 'yellow', 50, 16], ['운동장', 'mint', 50, 61], ['S4A 교문', '', 42, 83]] },
-    hall: { title: '1층 복도', help: '왼쪽은 행정실, 오른쪽은 S4A 카페예요',
-      signs: [['행정실', 'mint', 19, 7], ['📌 공지사항 보기', 'action', 50, 30, 'notice', 'notice'], ['S4A 카페', 'pink', 81, 7, 'guestbook'], ['현관 ↓ 운동장', 'yellow', 36, 98]] },
-    office: { title: '행정실', help: '계약 서랍과 증명서 창구를 눌러 보세요',
-      signs: [['📑 계약 서랍 열기', 'action', 67, 41, null, 'contract'], ['🪪 증명서 창구', 'action', 88, 31, null, 'cert'], ['↓ 복도', '', 38, 98]] },
-    cafe: { title: 'S4A 카페', help: '카운터에서 음료를 고르고 방명록을 남겨요',
-      signs: [['📖 방명록 보기', 'action', 15, 28, 'guestbook', 'board'], ['☕ 주문하고 방명록 쓰기', 'action', 50, 42, null, 'counter'], ['↓ 복도', '', 38, 98]] }
-  };
+  // ---------- 방 ----------
+  const rooms = S.rooms;
   let place = 'yard';
   let character = null;
 
   const yard = S.schoolyard.create($('yard'), { onDoor() { go('hall', 'yard'); } });
-  const indoor = S.indoor.create($('indoor'), {
-    onExit(to, from) { go(to, from); },
-    onInteract(id) {
-      if (id === 'contract' || id === 'cert') ui.openOffice(id);
-      else if (id === 'counter') ui.openMenu();
-      else if (id === 'board') ui.openBoard();
-      else if (id === 'notice') ui.openNotices();
-    }
-  });
-  ui.setCharacterGetter(() => character);
+  const indoor = S.indoor.create($('indoor'), { onExit(to, from) { go(to, from); } });
+  boards.setCharacterGetter(() => character);
   S._scenes = { yard, indoor }; // 확인용
 
+  // 메뉴 탭: 끼운 방 순서대로
+  const tabs = document.querySelector('nav.tabs');
+  rooms.list().forEach((r) => {
+    const b = document.createElement('button');
+    b.className = 'tab t-' + r.id; b.dataset.go = r.id; b.textContent = r.tab;
+    tabs.appendChild(b);
+  });
+
   function showPlace(to, from) {
-    const p = PLACES[to];
+    const p = rooms.get(to);
     place = to;
-    if (to === 'yard') {
+    if (p.kind === 'yard') {
       indoor.stop(); $('indoor').hidden = true; $('yard').hidden = false;
       if (from !== 'yard') yard.backToYard();
       yard.setActive(true);
@@ -46,13 +38,13 @@
     $('scene-title').textContent = p.title;
     $('scene-help').textContent = p.help;
     const box = $('signs'); box.textContent = '';
-    p.signs.forEach(([text, color, x, y, badge, act]) => {
-      // act가 있으면 누를 수 있는 버튼 표지판 (누르면 걸어가서 열어요)
-      const s = document.createElement(act ? 'button' : 'div');
-      if (act) { s.type = 'button'; s.addEventListener('click', () => { s.blur(); indoor.act(act); }); }
-      if (badge) s.dataset.badge = badge;
-      s.className = 'sign ' + color; s.textContent = text;
-      s.style.left = x + '%'; s.style.top = y + '%';
+    p.signs.forEach((sg) => {
+      // spot이 있으면 누를 수 있는 버튼 표지판 (누르면 걸어가서 열어요)
+      const s = document.createElement(sg.spot ? 'button' : 'div');
+      if (sg.spot) { s.type = 'button'; s.addEventListener('click', () => { s.blur(); indoor.act(sg.spot); }); }
+      if (sg.badge) s.dataset.badge = sg.badge;
+      s.className = 'sign ' + sg.color; s.textContent = sg.text;
+      s.style.left = sg.x + '%'; s.style.top = sg.y + '%';
       box.appendChild(s);
     });
     document.querySelectorAll('[data-go]').forEach((b) => {
@@ -61,8 +53,7 @@
     updateBadges();
   }
 
-  // ---------- 새 글 표시 (공지사항 → 복도 탭, 방명록 → 카페 탭) ----------
-  const TAB_BADGE = { hall: 'notice', cafe: 'guestbook' };
+  // ---------- 새 글 표시 (방의 badge → 탭, 표지판의 badge → 표지판, 게시판의 news → 프로필 새 소식) ----------
   function setBadge(host, n, label) {
     let b = host.querySelector('.badge-new');
     if (!n) { if (b) b.remove(); return; }
@@ -70,26 +61,34 @@
     b.textContent = n > 99 ? '99+' : String(n);
     b.setAttribute('aria-label', `새 ${label} ${n}개`);
   }
+  const labelOf = (id) => (boards.get(id) || {}).label || '글';
+  // 프로필 "새 소식" 줄: 게시판마다 하나
+  const newsBoards = boards.list().filter((b) => b.news);
+  newsBoards.forEach((bd) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'news-item'; b.id = 'news-' + bd.id; b.hidden = true;
+    const tag = document.createElement('span'); tag.className = 'new-tag'; tag.textContent = 'NEW';
+    b.append(bd.news + ' ', tag, ' ', document.createElement('b'));
+    b.addEventListener('click', () => boards.open(bd.id));
+    $('news').appendChild(b);
+  });
   function updateBadges() {
-    const NAME = { notice: '공지', guestbook: '방명록' };
-    document.querySelectorAll('[data-go]').forEach((t) => { const k = TAB_BADGE[t.dataset.go]; if (k) setBadge(t, ui.newCount(k), NAME[k]); });
-    document.querySelectorAll('#signs [data-badge]').forEach((s) => setBadge(s, ui.newCount(s.dataset.badge), NAME[s.dataset.badge]));
+    document.querySelectorAll('[data-go]').forEach((t) => { const k = rooms.get(t.dataset.go).badge; if (k) setBadge(t, boards.newCount(k), labelOf(k)); });
+    document.querySelectorAll('#signs [data-badge]').forEach((s) => setBadge(s, boards.newCount(s.dataset.badge), labelOf(s.dataset.badge)));
     // 프로필의 "새 소식": 하루 안에 올라온 글 수
     let any = false;
-    ['notice', 'guestbook'].forEach((k) => {
-      const n = ui.recentCount(k), b = $('news-' + k);
+    newsBoards.forEach((bd) => {
+      const n = boards.recentCount(bd.id), b = $('news-' + bd.id);
       b.hidden = !n; if (n) any = true;
       b.querySelector('b').textContent = n + '개';
     });
     $('news').hidden = !any;
   }
-  ui.onBadges(updateBadges);
-  $('news-notice').addEventListener('click', () => ui.openNotices());
-  $('news-guestbook').addEventListener('click', () => ui.openBoard());
+  boards.onBadges(updateBadges);
   setInterval(updateBadges, 60000);
   let moving = false;
   function go(to, from) {
-    if (moving || !PLACES[to]) return;
+    if (moving || !rooms.get(to)) return;
     if (to === place && from !== 'start') return;
     moving = true;
     yard.setActive(false); indoor.stop();
@@ -259,8 +258,8 @@
   tickSky(); setInterval(tickSky, 30000);
   showWeather(); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
 
-  showPlace(PLACES[q.get('scene')] ? q.get('scene') : 'yard', 'yard');
-  if (q.get('open') === 'menu') ui.openMenu();
-  if (q.get('open') === 'board') ui.openBoard();
-  if (q.get('open') === 'contract' || q.get('open') === 'cert') ui.openOffice(q.get('open'));
+  showPlace(rooms.get(q.get('scene')) ? q.get('scene') : 'yard', 'yard');
+  // ?open=누를 곳 id (menu는 카페 카운터)로 그 창을 바로 열어요
+  const found = q.get('open') && rooms.spot({ menu: 'counter' }[q.get('open')] || q.get('open'));
+  if (found) found.spot.open();
 })();

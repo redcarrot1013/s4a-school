@@ -328,11 +328,12 @@ pre{background:#fff;border:2px solid var(--line);padding:12px;overflow-x:auto;fo
 
     <h3 style="margin-top:18px">새 방 블록은 이런 모양이에요</h3>
 <pre>S4A.rooms.add({
-  id: 'lounge', title: '휴게실', tab: '휴게실',
-  draw(g) { /* 벽, 바닥, TV, 소파 … */ },
-  solid: [/* 못 지나가는 곳 */], doors: [{ to: 'hall', x: 228, w: 42 }],
-  seats: [{ x: 150, y: 190, face: 'down' }],
-  spots: [{ id: 'radio', sign: '📼 노래 추억', open: () => S4A.boards.open('memories', { topic: 'radio' }) }]
+  id: 'lounge', title: '휴게실', tab: '휴게실', exit: 'hall',
+  draw(g, rnd) { /* 벽, 바닥, TV, 소파 … */ },
+  solid: [/* 못 지나가는 곳 */], spawn: { hall: { x: 240, y: 278 } },
+  seats: [{ x: 150, y: 190 }],   // 앉기는 다음 단계에서
+  spots: [{ id: 'radio', rect: {...}, stand: {...}, open: () => S4A.boards.open('memories', { topic: 'radio' }) }],
+  signs: [{ text: '📼 노래 추억', color: 'action', x: 30, y: 40, spot: 'radio' }]
 });</pre>
 
     <h3>새 게시판은 이런 모양이에요</h3>

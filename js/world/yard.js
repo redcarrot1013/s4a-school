@@ -1,9 +1,9 @@
 // 운동장 장면: 땅, 건물, 나무, 그림자, 날씨, 계절, 캐릭터, 발자국
 (function () {
   const W = 480, H = 300, SCALE = 2;
-  const JUMP = 0.5; // 점프 시간(초)
   const S = window.S4A;
   const A = S.art;
+  const Wk = S.walker; // 걷기 선생님
 
   // ---------- 작은 도구들 ----------
   function seeded(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
@@ -161,20 +161,8 @@
       if (y > 276 && (x < 212 || x > 268)) return true; // 산울타리와 담장
       return SOLID.some((r) => x > r.x - 5 && x < r.x + r.w + 5 && y > r.y && y < r.y + r.h + 3 && !(inDoor && r === SOLID[0] && y > 80));
     }
-    function moveBy(dx, dy) {
-      const p = state.pos;
-      if (!blocked(p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; return true; }
-      if (!blocked(p.x + dx, p.y)) { p.x += dx; return true; }
-      if (!blocked(p.x, p.y + dy)) { p.y += dy; return true; }
-      return false;
-    }
-    function leaveFootprint(dist) {
-      state.walked += dist;
-      if (state.walked >= 6) {
-        state.walked = 0; state.step ^= 1;
-        state.footprints.push({ x: state.pos.x + (state.step ? -3 : 2), y: state.pos.y - 1, t: performance.now() });
-      }
-    }
+    const moveBy = (dx, dy) => Wk.moveBy(state, blocked, dx, dy);
+    const leaveFootprint = (dist) => Wk.footstep(state, dist);
 
     // 잎·꽃잎: 태풍이면 화면 가득 휘날리고, 봄·가을엔 나무에서 살랑살랑 떨어져요
     // 봄: 벚나무에서 꽃잎이 바람 타고 살랑살랑 / 봄비: 꽃잎이 후두둑 떨어져 땅에 쌓임
@@ -220,9 +208,7 @@
 
     function update(dt) {
       const speed = 64 * dt;
-      let dx = 0, dy = 0;
-      const k = state.keys;
-      if (k.ArrowLeft) dx -= 1; if (k.ArrowRight) dx += 1; if (k.ArrowUp) dy -= 1; if (k.ArrowDown) dy += 1;
+      const [dx, dy] = Wk.keyDir(state.keys);
       if (dx || dy) {
         state.target = null; state.enterOnArrive = false;
         const n = Math.hypot(dx, dy);
@@ -342,12 +328,7 @@
     function drawChar() {
       if (!state.sprite) return;
       const t = state.t, p = state.pos;
-      const walk = state.moving;
-      const sx = walk ? 1 + Math.sin(t * 16) * 0.05 : 1 + Math.sin(t * 2.6) * 0.04;
-      const sy = walk ? 1 - Math.sin(t * 16) * 0.05 : 1 - Math.sin(t * 2.6) * 0.04;
-      const jk = state.jumpAt >= 0 && t - state.jumpAt < JUMP ? (t - state.jumpAt) / JUMP : -1;
-      const lift = jk >= 0 ? Math.sin(Math.PI * jk) * 14 : 0; // 점프 높이
-      const hop = (walk ? Math.abs(Math.sin(t * 8)) * 2 : 0) + lift;
+      const { sx, sy, hop } = Wk.bounce(state); // 숨쉬기·걷기·점프
       const shake = stormy() ? Math.sin(t * 20) * 0.6 : 0; // 태풍엔 몸이 바르르
       const w = 20 * sx, h = 25 * sy, left = p.x - w / 2 + shake, top = p.y - h - hop;
       ctx.drawImage(state.sprite, left, top, w, h);
@@ -493,21 +474,7 @@
       state.enterOnArrive = false;
       state.target = { x: Math.max(10, Math.min(W - 10, p.x)), y: Math.max(94, Math.min(H - 4, p.y)) };
     });
-    // 방향키 + WASD (한글 입력 상태여도 자판 위치로 알아봐요)
-    const DIR = { ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown', KeyA: 'ArrowLeft', KeyD: 'ArrowRight' };
-    window.addEventListener('keydown', (e) => {
-      const dir = DIR[e.code] || DIR[e.key];
-      if (!active || !dir || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.querySelector('.modal:not([hidden]), .picker:not([hidden])')) return;
-      e.preventDefault(); state.keys[dir] = true;
-    });
-    window.addEventListener('keyup', (e) => { const dir = DIR[e.code] || DIR[e.key]; if (dir) state.keys[dir] = false; });
-    // 스페이스바: 폴짝 점프 (버튼·입력칸에 있을 땐 원래대로)
-    window.addEventListener('keydown', (e) => {
-      if (e.code !== 'Space' || !active || e.repeat || /^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY|A)$/.test(document.activeElement.tagName) || document.querySelector('.modal:not([hidden]), .picker:not([hidden])')) return;
-      e.preventDefault();
-      if (!(state.jumpAt >= 0) || state.t - state.jumpAt > JUMP) state.jumpAt = state.t;
-    });
-    window.addEventListener('blur', () => { state.keys = {}; });
+    Wk.bindKeys(state, () => active); // 방향키·WASD·스페이스 점프
 
     return {
       setCharacter(ch) { state.char = ch; state.sprite = ch.canvas(1); },

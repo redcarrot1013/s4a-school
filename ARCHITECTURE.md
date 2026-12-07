@@ -65,33 +65,38 @@
 
 ## 뒤쪽: 나중에 고칠 사람을 위한 이야기
 
-### 폴더 지도 (속 구조 정리 후)
+### 폴더 지도 (속 구조 정리 완료)
 | 파일 | 누구 | 하는 일 |
 |---|---|---|
 | `index.html` | 건물 틀 | 화면 뼈대, 스크립트 순서 |
 | `js/core/app.js` | 건물 틀 | 방 목록으로 탭·표지판 만들기, 방 이동(페이드), 시계·날씨·음악·방문자 수·새 글 표시 연결 |
 | `js/core/rooms.js` | 블록 판 | `S4A.rooms.add(room)` / `get(id)` / `list()` |
-| `js/core/store.js` | 창고지기 | `list(board)`, `add(board, item, pw)`, `remove(board, id, pw)`, 시험 모드(이 컴퓨터) / 시트 모드 |
+| `js/core/store.js` | 창고지기 | `list(board)`, `add(board, item, pw)`, `remove(board, id, pw)`. 게시판 이름: `guestbook`(글쓴이 비번), `notice`(관리자 비번), `office`(읽기만). 시험 모드(이 컴퓨터) / 시트 모드 |
 | `js/core/sky.js`, `bgm.js`, `config.js` | 하늘·음악 | 해 위치, 김해 날씨, 계절 / 8비트 음악 / 시트 주소 |
-| `js/art/*.js` | 화가 | `sprites.js`(캐릭터), `art.js`(건물·나무), `drinks.js`(음료), `props.js`(소품) |
-| `js/world/walker.js` | 걷기 선생님 | 걷기, 길찾기(6칸 격자), 발자국, 점프, 앉기. 운동장·실내 공용 |
+| `js/art/*.js` | 화가 | `sprites.js`(캐릭터), `art.js`(건물·나무), `drinks.js`(음료), `props.js`(실내 소품과 벽·바닥 그리기 도구) |
+| `js/world/walker.js` | 걷기 선생님 | 키보드(방향키·WASD·스페이스 점프), 한 걸음, 발자국, 점프 높이, 길찾기(6칸 격자). 운동장·실내 공용. 앉기는 4단계에서 |
 | `js/world/yard.js` | 장면 | 운동장 그리기(날씨, 그림자, 나무, 계절) |
 | `js/world/indoor.js` | 장면 | 실내 방 그리기(창밖 하늘, 햇빛, 조명, 말풍선), 방 블록을 읽어서 그림 |
-| `js/rooms/*.js` | 방 블록 | `hall.js`, `office.js`, `cafe.js`, `lounge.js` (방마다 파일 하나) |
-| `js/boards/*.js` | 게시판 친구 | `board.js`(공용 창: 목록·쓰기·지우기·NEW·댓글), `guestbook.js`, `notices.js`, `office-info.js`, `memories.js` |
+| `js/rooms/*.js` | 방 블록 | `yard.js`, `hall.js`, `office.js`, `cafe.js` (+ 다음에 `lounge.js`). 방마다 파일 하나, `index.html`에 끼운 순서가 탭 순서 |
+| `js/boards/*.js` | 게시판 친구 | `board.js`(공용: 창·알림·NEW·빨간 숫자, `S4A.boards.add/open`), `guestbook.js`, `notices.js`, `office-info.js` (+ 다음에 `memories.js`) |
 | `apps-script/Code.gs` | 우체부 | `BOARDS` 목록 한 곳에서 시트 탭·칸·권한을 정함 |
 
 ### 방 블록 모양
 ```js
 S4A.rooms.add({
   id: 'lounge', title: '휴게실', tab: '휴게실', help: '소품을 누르면 추억 게시판이 열려요',
+  badge: 'memories',              // 탭에 붙일 새 글 숫자 (게시판 id)
+  windows: [{ x, y, w, h }],      // 창밖 하늘이 보이는 자리
   draw(g, rnd) { /* 벽, 바닥, TV, 소파 … (한 번 그려서 저장) */ },
-  props: [/* 가구 그림과 위치 */],
+  props: [{ img: S4A.props.plant, x, y, sort }],  // 캐릭터와 앞뒤를 맞춰 그리는 가구
   solid: [/* 못 지나가는 네모 */],
-  doors: [{ to: 'hall', x: 228, w: 42 }],
+  doors: [/* 위쪽 벽의 문: { x, w, to } */],
+  exit: 'hall',                   // 아래 매트로 나가면 가는 곳
   spawn: { hall: { x: 240, y: 278 } },
-  seats: [{ x: 150, y: 190 }],
-  spots: [{ id: 'radio', rect: {}, stand: {}, sign: '📼 노래 추억', open: () => S4A.boards.open('memories', { topic: 'radio' }) }]
+  seats: [{ x: 150, y: 190 }],    // 4단계에서 걷기 선생님이 읽어요
+  spots: [{ id: 'radio', rect: {}, stand: {}, open: () => S4A.boards.open('memories', { topic: 'radio' }) }],
+  signs: [{ text: '📼 노래 추억', color: 'action', x: 30, y: 40, spot: 'radio', badge: 'memories' }],
+  lamps: [{ x, y }]               // 저녁·밤에 켜지는 불빛
 });
 ```
 - 탭, 표지판, 문, 말풍선, 앉기는 판과 걷기 선생님이 알아서 처리해요.
@@ -100,7 +105,7 @@ S4A.rooms.add({
 ### 게시판 모양
 ```js
 // 홈페이지 쪽
-S4A.boards.add({ id: 'memories', title: '추억 게시판', fields: [...], comments: true, likes: true, photo: true });
+S4A.boards.add({ id: 'memories', title: '추억 게시판', news: '📼 추억', label: '추억', open(opts) { /* 창 열기 */ } });
 // 구글 시트 쪽 (Code.gs)
 BOARDS.memories = { sheet: '추억', columns: [...], write: 'everyone', remove: 'password' };
 ```
@@ -116,7 +121,7 @@ BOARDS.memories = { sheet: '추억', columns: [...], write: 'everyone', remove: 
 ### 시험하는 법
 - 진짜 주소는 입장 암호 창이 먼저 떠요. 시험은 가짜 구글 시트(Code.gs를 브라우저에서 돌리는 mock)로 해요.
 - 헤드리스 Edge에서 `requestAnimationFrame`을 `setTimeout`으로 바꿔야 캐릭터가 걸어요.
-- 주소 뒤 `?char=cat&weather=snow&time=21:00&season=autumn&scene=cafe&open=menu&preview=1`로 원하는 상태를 바로 볼 수 있어요.
+- 주소 뒤 `?char=cat&weather=snow&time=21:00&season=autumn&scene=cafe&open=menu&preview=1`로 원하는 상태를 바로 볼 수 있어요. `open`에는 누를 곳 id(`notice`, `contract`, `cert`, `counter`, `board`)나 `menu`를 넣어요.
 
 ### 올리는 법
 - `git push`하면 1~2분 뒤 https://redcarrot1013.github.io/s4a-school/ 에 반영돼요.

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4A 설계도 그림책</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+/* VOICE 그림책: 유치원생도 따라오는 짧은 문장, 한 쪽에 생각 하나
+   IDEA 홈페이지 학교를 레고 블록 판으로 보여 주는 설계도 그림책
+   PICTURE 쪽마다 큰 그림: 블록 판, 엉킨 실, 쏙 끼우기, 편지가 가는 길
+   COLOUR 홈페이지와 같은 아이스크림 파스텔(분홍·민트·노랑·연보라), 진한 자주 잉크
+   TYPE Galmuri11 도트 글씨(제목 Galmuri14), 본문 17px
+   LAYOUT 넓은 화면은 글 왼쪽·그림 오른쪽을 번갈아, 폰은 제목·그림·글 순서로 한 줄 */
+:root{color-scheme:light;--bg:#fff7fb;--ink:#4a3a46;--line:#6b4f5c;--pink:#ffd6e4;--hot:#ff5c8a;--mint:#c9f2e3;--yellow:#fff4b8;--lilac:#e4dcff;--peach:#ffe2cc;--muted:#7d6a76}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 'Galmuri11','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;background-image:radial-gradient(#ffe3ee 1.5px,transparent 1.5px);background-size:18px 18px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+h1,h2,h3{font-family:'Galmuri14','Galmuri11',sans-serif;line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3.2vw,34px)}
+h3{font-size:19px}
+p{margin:0 0 12px}
+.box{background:#fff;border:3px solid var(--line);box-shadow:6px 6px 0 var(--line)}
+.cover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center}
+.cover .lead{font-size:19px}
+.tag{display:inline-block;background:var(--hot);color:#fff;border:2px solid var(--line);padding:2px 10px;font-size:14px;margin-bottom:12px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
+.toc a{display:inline-block;padding:8px 12px;min-height:44px;border:2px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;box-shadow:2px 2px 0 var(--line)}
+.toc a:hover{background:var(--yellow)}
+.toc a:focus-visible{outline:3px solid #8a6fd1;outline-offset:2px}
+.page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center;padding:clamp(20px,3vw,36px)}
+.page.flip{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.page.flip .pic{order:-1}
+.num{font-family:'Galmuri14',sans-serif;display:inline-block;background:var(--lilac);border:2px solid var(--line);padding:0 10px;margin-bottom:10px;font-size:15px}
+.pic svg{width:100%;height:auto;display:block}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;text-align:center}
+.say{background:var(--yellow);border:2px dashed var(--line);padding:10px 14px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:8px}
+.who{background:#fff;border:2px solid var(--line);padding:12px 14px;box-shadow:3px 3px 0 var(--line)}
+.who h3{margin-bottom:4px}
+.who p{margin:0;font-size:15.5px}
+.who .f{display:block;font-size:13px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.c1{background:var(--mint)}.c2{background:var(--yellow)}.c3{background:var(--lilac)}.c4{background:var(--pink)}.c5{background:var(--peach)}
+ol.steps{margin:0;padding-left:22px}
+ol.steps li{margin-bottom:8px}
+.dev{background:#f3eefc}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border:2px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--lilac)}
+code{font-family:'Galmuri11',monospace;background:#fff;border:1px solid #cbb7c4;padding:0 4px;overflow-wrap:anywhere}
+pre{background:#fff;border:2px solid var(--line);padding:12px;overflow-x:auto;font-size:14px;line-height:1.6}
+.end{text-align:center}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-origin:center bottom}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}}
+@media(max-width:760px){.cover,.page,.page.flip{grid-template-columns:minmax(0,1fr)}.page .pic,.page.flip .pic{order:0}.page>div:first-child{order:-1}}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap cover">
+    <div>
+      <span class="tag">설계도 그림책</span>
+      <h1>S4A 학교 미니홈피는 이렇게 지어져요</h1>
+      <p class="lead">"아키텍트(설계)가 없다"는 말이 무슨 뜻인지, 그리고 어떻게 고칠지 그림으로 보여 드려요.</p>
+      <p>앞쪽은 <b>선생님과 의뢰인</b>을 위한 이야기, 맨 뒤쪽은 <b>나중에 고칠 사람</b>을 위한 이야기예요. 둘 다 쉬운 말로 썼어요.</p>
+      <ul class="toc">
+        <li><a href="#p1">1. 설계도가 뭐예요?</a></li>
+        <li><a href="#p2">2. 지금 모습</a></li>
+        <li><a href="#p3">3. 바뀔 모습</a></li>
+        <li><a href="#p4">4. 학교 일꾼들</a></li>
+        <li><a href="#p5">5. 글이 가는 길</a></li>
+        <li><a href="#p6">6. 휴게실 붙이기</a></li>
+        <li><a href="#p7">7. 지키는 약속</a></li>
+        <li><a href="#dev">고칠 사람을 위한 쪽</a></li>
+      </ul>
+    </div>
+    <figure class="pic">
+      <svg viewBox="0 0 560 380" role="img" aria-label="큰 블록 판 위에 운동장, 복도, 행정실, 카페 블록이 끼워져 있고, 휴게실 블록이 위에서 내려오고 있어요">
+        <rect x="20" y="250" width="520" height="70" fill="#d7ccf5" stroke="#6b4f5c" stroke-width="4"/>
+        <g fill="#c4b6ee" stroke="#6b4f5c" stroke-width="3">
+          <rect x="50" y="236" width="40" height="14"/><rect x="130" y="236" width="40" height="14"/><rect x="210" y="236" width="40" height="14"/><rect x="290" y="236" width="40" height="14"/><rect x="370" y="236" width="40" height="14"/><rect x="450" y="236" width="40" height="14"/>
+        </g>
+        <text x="280" y="294" text-anchor="middle" font-size="20" fill="#4a3a46">건물 틀 (블록 판)</text>
+        <g stroke="#6b4f5c" stroke-width="4">
+          <rect x="40" y="150" width="100" height="86" fill="#c9f2e3"/>
+          <rect x="150" y="150" width="100" height="86" fill="#fff4b8"/>
+          <rect x="260" y="150" width="100" height="86" fill="#e4dcff"/>
+          <rect x="370" y="150" width="100" height="86" fill="#ffd6e4"/>
+        </g>
+        <g font-size="18" text-anchor="middle" fill="#4a3a46">
+          <text x="90" y="200">운동장</text><text x="200" y="200">복도</text><text x="310" y="200">행정실</text><text x="420" y="200">카페</text>
+        </g>
+        <g class="bob">
+          <rect x="420" y="30" width="110" height="80" fill="#ffe2cc" stroke="#ff5c8a" stroke-width="4" stroke-dasharray="10 6"/>
+          <text x="475" y="68" text-anchor="middle" font-size="18" fill="#4a3a46">휴게실</text>
+          <text x="475" y="92" text-anchor="middle" font-size="14" fill="#7d6a76">곧 들어와요</text>
+        </g>
+        <path d="M475 118 L475 140" stroke="#ff5c8a" stroke-width="4"/>
+        <polygon points="465,138 485,138 475,150" fill="#ff5c8a"/>
+        <rect x="20" y="320" width="520" height="12" fill="#6b4f5c"/>
+      </svg>
+      <figcaption>학교는 블록 판 위에 방 블록을 끼워서 만들어요.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main class="band">
+<div class="wrap" style="display:flex;flex-direction:column;gap:34px">
+
+  <section id="p1" class="box page">
+    <div>
+      <span class="num">1쪽</span>
+      <h2>설계도가 뭐예요?</h2>
+      <p>집을 지을 때는 먼저 <b>설계도</b>를 그려요. "방은 어디에, 문은 어디에, 물과 전기는 어디로 흘러가는지"를 한 장에 그려 둔 그림이에요.</p>
+      <p>"아키텍트"는 이 설계도를 그리는 사람, 또는 설계도 그 자체를 말해요.</p>
+      <div class="say">"아키텍트가 없다" = 홈페이지는 잘 돌아가지만, <b>한눈에 보는 설계도</b>가 없었다는 뜻이에요.</div>
+    </div>
+    <figure class="pic">
+      <svg viewBox="0 0 520 330" role="img" aria-label="설계도 종이 위에 방, 문, 물이 흐르는 길이 그려져 있어요">
+        <rect x="30" y="20" width="460" height="290" fill="#eaf4ff" stroke="#6b4f5c" stroke-width="4"/>
+        <g stroke="#9bb8d8" stroke-width="1">
+          <path d="M30 60H490M30 100H490M30 140H490M30 180H490M30 220H490M30 260H490M70 20V310M130 20V310M190 20V310M250 20V310M310 20V310M370 20V310M430 20V310"/>
+        </g>
+        <g fill="#fff" stroke="#3d5a80" stroke-width="4">
+          <rect x="70" y="60" width="160" height="110"/><rect x="250" y="60" width="180" height="110"/><rect x="70" y="190" width="360" height="80"/>
+        </g>
+        <g fill="#eaf4ff" stroke="none"><rect x="136" y="166" width="34" height="8"/><rect x="322" y="166" width="34" height="8"/></g>
+        <g font-size="17" text-anchor="middle" fill="#3d5a80">
+          <text x="150" y="120">교실</text><text x="340" y="120">교실</text><text x="250" y="236">복도</text>
+        </g>
+        <path d="M60 290 C140 250 200 300 270 285 S400 260 470 292" fill="none" stroke="#ff5c8a" stroke-width="5" stroke-dasharray="12 8"/>
+        <text x="250" y="258" text-anchor="middle" font-size="13" fill="#ff5c8a">아래 분홍 점선 = 물·전기 가는 길</text>
+      </svg>
+      <figcaption>설계도: 방, 문, 그리고 물과 전기가 흐르는 길을 한 장에.</figcaption>
+    </figure>
+  </section>
+
+  <section id="p2" class="box page flip">
+    <div>
+      <span class="num">2쪽</span>
+      <h2>지금은 방 하나에 실이 여섯 가닥</h2>
+      <p>지금 홈페이지는 <b>설계도 없이 방을 하나씩 덧붙여</b> 지었어요. 그래서 새 방 하나를 만들려면 여섯 군데에 따로따로 실을 묶어야 해요.</p>
+      <ol class="steps">
+        <li>방 그림과 가구</li><li>표지판</li><li>오른쪽 메뉴 탭</li><li>눌렀을 때 뜨는 창</li><li>데이터 창고</li><li>구글 시트 우체부</li>
+      </ol>
+      <div class="say">실이 많을수록 <b>하나를 고치다 다른 데가 끊어지기</b> 쉬워요.</div>
+    </div>
+    <figure class="pic">
+      <svg viewBox="0 0 520 360" role="img" aria-label="가운데 휴게실 블록에서 여섯 곳으로 실이 엉켜 뻗어 있어요">
+        <g fill="none" stroke="#ff5c8a" stroke-width="3">
+          <path d="M260 180 C200 120 140 160 95 70"/><path d="M260 180 C300 90 360 140 425 70"/>
+          <path d="M260 180 C150 200 160 140 70 180"/><path d="M260 180 C360 230 380 150 450 180"/>
+          <path d="M260 180 C210 260 160 220 95 295"/><path d="M260 180 C320 280 380 230 425 295"/>
+          <path d="M240 190 C270 150 290 220 250 210 S230 170 270 175"/>
+        </g>
+        <g stroke="#6b4f5c" stroke-width="3" font-size="15">
+          <rect x="35" y="45" width="120" height="44" fill="#c9f2e3"/><rect x="365" y="45" width="120" height="44" fill="#fff4b8"/>
+          <rect x="10" y="158" width="120" height="44" fill="#e4dcff"/><rect x="390" y="158" width="120" height="44" fill="#ffd6e4"/>
+          <rect x="35" y="272" width="120" height="44" fill="#ffe2cc"/><rect x="365" y="272" width="120" height="44" fill="#fff"/>
+        </g>
+        <g font-size="15" text-anchor="middle" fill="#4a3a46">
+          <text x="95" y="73">방 그림</text><text x="425" y="73">표지판</text><text x="70" y="186">메뉴 탭</text><text x="450" y="186">창</text><text x="95" y="300">데이터 창고</text><text x="425" y="300">시트 우체부</text>
+        </g>
+        <rect x="205" y="150" width="110" height="60" fill="#ffe2cc" stroke="#6b4f5c" stroke-width="4"/>
+        <text x="260" y="186" text-anchor="middle" font-size="18" fill="#4a3a46">휴게실</text>
+      </svg>
+      <figcaption>지금: 새 방 하나 = 여섯 군데 고치기.</figcaption>
+    </figure>
+  </section>
+
+  <section id="p3" class="box page">
+    <div>
+      <span class="num">3쪽</span>
+      <h2>바뀔 모습: 블록처럼 쏙</h2>
+      <p>이제 학교를 <b>레고 블록 판</b>처럼 바꿔요. 판에는 방이 끼워질 자리가 미리 있어요.</p>
+      <p>새 방은 <b>방 블록 하나</b>에 그림, 가구, 의자, 표지판, 누르면 열리는 창까지 다 들어 있어요. 판에 쏙 끼우면 메뉴 탭과 표지판은 판이 알아서 달아 줘요.</p>
+      <p>게시판이 필요한 방이면 구글 시트 우체부에게 <b>"이런 게시판이 있어요" 한 줄</b>만 알려 주면, 시트 탭도 알아서 생겨요.</p>
+      <div class="say">겉모습과 기능은 <b>지금과 똑같아요</b>. 속만 정리해요.</div>
+    </div>
+    <figure class="pic">
+      <svg viewBox="0 0 520 330" role="img" aria-label="휴게실 블록이 블록 판의 빈자리에 쏙 끼워지고, 구글 시트에 한 줄이 더해져요">
+        <rect x="20" y="200" width="480" height="60" fill="#d7ccf5" stroke="#6b4f5c" stroke-width="4"/>
+        <g stroke="#6b4f5c" stroke-width="4" font-size="15" text-anchor="middle">
+          <rect x="35" y="120" width="88" height="80" fill="#c9f2e3"/><rect x="130" y="120" width="88" height="80" fill="#fff4b8"/>
+          <rect x="225" y="120" width="88" height="80" fill="#e4dcff"/><rect x="320" y="120" width="88" height="80" fill="#ffd6e4"/>
+        </g>
+        <rect x="415" y="120" width="72" height="80" fill="none" stroke="#ff5c8a" stroke-width="3" stroke-dasharray="8 6"/>
+        <g font-size="15" text-anchor="middle" fill="#4a3a46"><text x="79" y="166">운동장</text><text x="174" y="166">복도</text><text x="269" y="166">행정실</text><text x="364" y="166">카페</text></g>
+        <g class="bob">
+          <rect x="405" y="18" width="92" height="74" fill="#ffe2cc" stroke="#6b4f5c" stroke-width="4"/>
+          <text x="451" y="60" text-anchor="middle" font-size="16" fill="#4a3a46">휴게실</text>
+        </g>
+        <path d="M451 96 V112" stroke="#ff5c8a" stroke-width="4"/><polygon points="441,110 461,110 451,122" fill="#ff5c8a"/>
+        <text x="400" y="110" text-anchor="end" font-size="18" fill="#ff5c8a">쏙!</text>
+        <rect x="60" y="275" width="400" height="40" fill="#fff" stroke="#6b4f5c" stroke-width="3"/>
+        <text x="80" y="301" font-size="15" fill="#4a3a46">구글 시트 우체부 목록 + 한 줄 "추억 게시판"</text>
+      </svg>
+      <figcaption>바뀐 뒤: 방 블록 하나 + 우체부 목록 한 줄.</figcaption>
+    </figure>
+  </section>
+
+  <section id="p4" class="box" style="padding:clamp(20px,3vw,36px)">
+    <span class="num">4쪽</span>
+    <h2>학교에서 일하는 친구들</h2>
+    <p>홈페이지 안에는 각자 맡은 일이 하나씩 있는 친구들이 있어요. 친구마다 <b>자기 일만</b> 해요. 그래서 한 친구를 고쳐도 다른 친구는 괜찮아요.</p>
+    <div class="grid">
+      <div class="who c3"><h3>건물 틀</h3><p>블록 판이에요. 문을 열어 주고, 메뉴 탭과 프로필, 방문자 수를 보여 줘요. 방을 옮겨 다니게 해 줘요.</p><span class="f">index.html, js/core/app.js</span></div>
+      <div class="who c1"><h3>방 블록</h3><p>운동장, 복도, 행정실, 카페, 휴게실. 방마다 그림, 가구, 의자, 문, 표지판이 들어 있어요.</p><span class="f">js/rooms/*.js</span></div>
+      <div class="who c2"><h3>걷기 선생님</h3><p>캐릭터가 걷고, 길을 찾고, 점프하고, 의자에 앉게 가르쳐요. 모든 방에서 같은 선생님이에요.</p><span class="f">js/world/walker.js</span></div>
+      <div class="who c4"><h3>화가</h3><p>캐릭터, 나무, 음료, 소품을 도트 그림으로 그려요.</p><span class="f">js/art/*.js</span></div>
+      <div class="who c5"><h3>게시판 친구</h3><p>방명록, 공지사항, 행정실 안내, 추억 게시판. 글 쓰기·보기·지우기·NEW 표시를 한 가지 방법으로 해요.</p><span class="f">js/boards/*.js</span></div>
+      <div class="who c2"><h3>창고지기</h3><p>글을 받아서 우체부에게 보내고, 새 글을 받아 와요. 시트가 없으면 이 컴퓨터에 보관해요.</p><span class="f">js/core/store.js</span></div>
+      <div class="who c1"><h3>구글 시트 우체부</h3><p>구글 쪽에 사는 친구예요. 암호를 확인하고 시트에 글을 적거나 읽어 와요.</p><span class="f">apps-script/Code.gs</span></div>
+      <div class="who c3"><h3>하늘·음악 친구</h3><p>김해 날씨, 해 위치, 계절을 알려 주고, 시간에 맞는 음악을 틀어요.</p><span class="f">js/core/sky.js, bgm.js</span></div>
+    </div>
+  </section>
+
+  <section id="p5" class="box page flip">
+    <div>
+      <span class="num">5쪽</span>
+      <h2>방명록 한 장이 가는 길</h2>
+      <p>선생님이 카페에서 방명록을 쓰면, 글은 편지처럼 이렇게 여행해요.</p>
+      <ol class="steps">
+        <li><b>게시판 친구</b>가 글을 받아요.</li>
+        <li><b>창고지기</b>가 비밀번호를 암호로 바꿔서 우체부에게 줘요.</li>
+        <li><b>우체부</b>가 입장 암호를 확인하고 <b>구글 시트</b>에 한 줄 적어요.</li>
+        <li>다른 선생님 화면의 창고지기가 <b>2분마다</b> 새 글을 받아 와요.</li>
+        <li>새 글에 <b>빨간 숫자와 NEW</b>가 붙어요.</li>
+      </ol>
+    </div>
+    <figure class="pic">
+      <svg viewBox="0 0 540 330" role="img" aria-label="글이 게시판, 창고지기, 우체부를 지나 구글 시트로 가고, 2분마다 다른 선생님 화면으로 돌아와요">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b4f5c"/></marker>
+        <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5c8a"/></marker></defs>
+        <g stroke="#6b4f5c" stroke-width="3">
+          <rect x="15" y="40" width="110" height="60" fill="#ffd6e4"/><rect x="150" y="40" width="110" height="60" fill="#ffe2cc"/>
+          <rect x="285" y="40" width="110" height="60" fill="#fff4b8"/><rect x="420" y="40" width="105" height="60" fill="#c9f2e3"/>
+          <rect x="420" y="200" width="105" height="80" fill="#fff"/><rect x="15" y="220" width="130" height="60" fill="#e4dcff"/>
+        </g>
+        <g font-size="15" text-anchor="middle" fill="#4a3a46">
+          <text x="70" y="76">쓰는 선생님</text><text x="205" y="76">게시판 친구</text><text x="340" y="76">창고지기</text><text x="472" y="76">우체부</text>
+          <text x="472" y="236">구글 시트</text><text x="472" y="260">(방명록 탭)</text><text x="80" y="256">다른 선생님</text>
+        </g>
+        <g stroke="#6b4f5c" stroke-width="3" fill="none" marker-end="url(#ar)">
+          <path d="M125 70H148"/><path d="M260 70H283"/><path d="M395 70H418"/><path d="M472 100V198"/>
+        </g>
+        <path d="M418 250 H150" stroke="#ff5c8a" stroke-width="3" fill="none" stroke-dasharray="8 6" marker-end="url(#ar2)"/>
+        <g font-size="13" fill="#4a3a46"><text x="140" y="128">글 받기</text><text x="282" y="128">비밀번호 → 암호</text><text x="482" y="150">암호 확인 후 적기</text></g>
+        <text x="285" y="240" text-anchor="middle" font-size="14" fill="#ff5c8a">2분마다 새 글 가져오기</text>
+      </svg>
+      <figcaption>글 한 장이 시트까지 갔다가 모두에게 돌아와요.</figcaption>
+    </figure>
+  </section>
+
+  <section id="p6" class="box page">
+    <div>
+      <span class="num">6쪽</span>
+      <h2>휴게실은 이렇게 붙여요</h2>
+      <ol class="steps">
+        <li><b>방 블록 만들기</b>: 휴게실 그림(TV, 꽃무늬 소파, 난로, 달력, 괘종시계), 소파와 의자, 추억 소품 5개, 추억 상자 3개, 소품 요청함.</li>
+        <li><b>복도 블록에 노란 문 하나</b>: 벤치는 옆으로 옮겨요.</li>
+        <li><b>게시판 친구에게 "추억 게시판"</b>: 글, 사진 1장, 댓글, ❤️ 나도 기억나요.</li>
+        <li><b>우체부 목록에 세 줄</b>: 추억, 댓글, 소품요청. 시트 탭은 알아서 생겨요.</li>
+      </ol>
+      <div class="say">사진은 관리자가 확인해야 보여요. 사람이 나온 사진은 안 돼요.</div>
+    </div>
+    <figure class="pic">
+      <svg viewBox="0 0 520 320" role="img" aria-label="휴게실 그림: 소파, 브라운관 TV, 난로, 달력, 그리고 추억 소품들">
+        <rect x="20" y="20" width="480" height="280" fill="#ffe2cc" stroke="#6b4f5c" stroke-width="4"/>
+        <rect x="20" y="20" width="480" height="120" fill="#fff1e2"/>
+        <g stroke="#6b4f5c" stroke-width="3">
+          <rect x="50" y="50" width="70" height="56" fill="#9aa3b5"/><rect x="58" y="58" width="54" height="40" fill="#cfe6f5"/>
+          <rect x="300" y="40" width="44" height="56" fill="#fff"/><rect x="420" y="36" width="40" height="80" fill="#c99a7a"/>
+          <rect x="130" y="170" width="170" height="60" fill="#ffd6e4"/><rect x="130" y="150" width="170" height="26" fill="#ffc2d6"/>
+          <circle cx="400" cy="230" r="30" fill="#e8b08a"/><rect x="388" y="180" width="26" height="22" fill="#c9d4e0"/>
+          <rect x="60" y="240" width="40" height="26" fill="#d9dde3"/><rect x="340" y="120" width="30" height="20" fill="#ff7a7a"/>
+        </g>
+        <g fill="#ff9ab6"><circle cx="160" cy="200" r="7"/><circle cx="205" cy="210" r="7"/><circle cx="255" cy="198" r="7"/></g>
+        <path d="M150 30 L240 46 L320 30" stroke="#6b4f5c" stroke-width="2" fill="none"/>
+        <g fill="#ff5c8a"><polygon points="170,34 178,48 186,36"/><polygon points="210,40 218,54 226,42"/><polygon points="260,40 268,54 276,42"/></g>
+        <path d="M398 176 q6 -14 0 -24 q-6 -12 2 -22" stroke="#ffffff" stroke-width="3" fill="none"/>
+        <g font-size="13" text-anchor="middle" fill="#4a3a46">
+          <text x="85" y="124">TV</text><text x="322" y="114">달력</text><text x="440" y="132">괘종시계</text><text x="215" y="254">꽃무늬 소파</text><text x="400" y="282">난로</text><text x="80" y="284">도시락통</text><text x="230" y="70">만국기</text>
+        </g>
+      </svg>
+      <figcaption>휴게실: 옛날 교무실 휴게실 느낌.</figcaption>
+    </figure>
+  </section>
+
+  <section id="p7" class="box" style="padding:clamp(20px,3vw,36px)">
+    <span class="num">7쪽</span>
+    <h2>우리가 꼭 지키는 약속</h2>
+    <div class="grid">
+      <div class="who c4"><h3>암호는 시트에만</h3><p>입장 암호와 관리자 암호는 구글 시트에만 있어요. 홈페이지 코드에도, Claude에게도 없어요.</p></div>
+      <div class="who c1"><h3>글은 글자로만</h3><p>누가 이상한 코드를 적어도 글자로만 보여 줘요. 홈페이지가 그 코드를 따라 하지 않아요.</p></div>
+      <div class="who c2"><h3>단계마다 저장</h3><p>바꿀 때마다 저장해 두어요. 잘못되면 언제든 예전 모습으로 되돌릴 수 있어요.</p></div>
+      <div class="who c3"><h3>시험하고 올리기</h3><p>바꾼 뒤에는 자동으로 눌러 보는 시험을 하고, 통과하면 올려요.</p></div>
+    </div>
+  </section>
+
+  <section id="dev" class="box dev" style="padding:clamp(20px,3vw,36px)">
+    <span class="num">뒤쪽</span>
+    <h2>나중에 고칠 사람을 위한 쪽</h2>
+    <p>코드를 고치는 사람(Claude나 개발자)이 보는 지도예요. 그래도 쉬운 말로 써요. 더 자세한 내용은 홈페이지 폴더의 <code>ARCHITECTURE.md</code>에 있어요.</p>
+
+    <h3>폴더 지도 (바뀐 뒤)</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>폴더 / 파일</th><th>누구</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><td><code>index.html</code>, <code>js/core/app.js</code></td><td>건물 틀</td><td>방 목록을 보고 탭·표지판을 만들고, 방 사이를 옮겨 줘요. 시계·날씨·음악·방문자 수를 이어 줘요.</td></tr>
+        <tr><td><code>js/core/rooms.js</code></td><td>블록 판</td><td>방 블록을 등록받는 판 (<code>S4A.rooms.add</code>).</td></tr>
+        <tr><td><code>js/rooms/*.js</code></td><td>방 블록</td><td>방마다 파일 하나: 그림, 가구, 막힌 곳, 문, 의자, 누르는 곳, 표지판.</td></tr>
+        <tr><td><code>js/world/walker.js</code></td><td>걷기 선생님</td><td>걷기, 길찾기, 발자국, 점프, 앉기. 운동장과 실내가 함께 써요.</td></tr>
+        <tr><td><code>js/world/yard.js</code>, <code>indoor.js</code></td><td>장면 그리기</td><td>운동장(날씨·그림자·나무)과 실내 방(창밖·조명)을 그려요.</td></tr>
+        <tr><td><code>js/boards/*.js</code></td><td>게시판 친구</td><td>게시판마다 파일 하나: 칸, 쓰기 창, 목록 모양 (<code>S4A.boards.add</code>).</td></tr>
+        <tr><td><code>js/core/store.js</code></td><td>창고지기</td><td>게시판 이름만 주면 읽기·쓰기·지우기를 똑같은 방법으로 해요.</td></tr>
+        <tr><td><code>apps-script/Code.gs</code></td><td>우체부</td><td><code>BOARDS</code> 목록 한 곳에서 시트 탭과 칸을 정해요.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 style="margin-top:18px">새 방 블록은 이런 모양이에요</h3>
+<pre>S4A.rooms.add({
+  id: 'lounge', title: '휴게실', tab: '휴게실',
+  draw(g) { /* 벽, 바닥, TV, 소파 … */ },
+  solid: [/* 못 지나가는 곳 */], doors: [{ to: 'hall', x: 228, w: 42 }],
+  seats: [{ x: 150, y: 190, face: 'down' }],
+  spots: [{ id: 'radio', sign: '📼 노래 추억', open: () => S4A.boards.open('memories', { topic: 'radio' }) }]
+});</pre>
+
+    <h3>새 게시판은 이런 모양이에요</h3>
+<pre>// 홈페이지 쪽
+S4A.boards.add({ id: 'memories', title: '추억 게시판', fields: ['직종', '이름', '이야기', '사진'], comments: true, likes: true });
+// 구글 시트 쪽 (Code.gs)
+BOARDS.memories = { sheet: '추억', columns: ['id', '시간', '소품', '직종', '이름', '이야기', '사진', '사진확인', '좋아요', '비밀번호'] };</pre>
+  </section>
+
+  <section class="end">
+    <p>이 그림책은 홈페이지를 고칠 때마다 함께 고쳐요.</p>
+  </section>
+</div>
+</main>
+</body>
+</html>

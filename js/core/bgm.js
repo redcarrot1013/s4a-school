@@ -11,9 +11,11 @@
     evening: { name: '노을 지는 복도', bpm: 92, lead: 'triangle', root: 0,
       mel: [69, 0, 72, 0, 76, 0, 74, 72, 71, 0, 67, 0, 69, 0, 0, 0, 65, 0, 69, 0, 72, 0, 71, 69, 67, 0, 64, 0, 69, 0, 0, 0],
       bass: [45, 52, 45, 52, 43, 50, 43, 50, 41, 48, 41, 48, 40, 47, 40, 47] },
-    night: { name: '별 보는 밤', bpm: 72, lead: 'triangle', root: 0,
-      mel: [76, 0, 0, 79, 0, 0, 84, 0, 83, 0, 79, 0, 0, 0, 0, 0, 74, 0, 0, 77, 0, 0, 81, 0, 79, 0, 76, 0, 0, 0, 0, 0],
-      bass: [48, 0, 55, 0, 52, 0, 55, 0, 50, 0, 57, 0, 53, 0, 57, 0] }
+    // 밤 노래는 이어 부르기(legato): 0은 쉼표가 아니라 '앞 음을 길게', 뒤에서 잔잔한 반주가 쉬지 않고 흘러요
+    night: { name: '별 보는 밤', bpm: 76, lead: 'triangle', root: 0, legato: true,
+      mel: [76, 0, 79, 0, 77, 76, 74, 0, 72, 0, 76, 0, 74, 72, 69, 0, 69, 0, 72, 0, 76, 0, 77, 76, 74, 0, 0, 0, 71, 0, 74, 0],
+      arp: [48, 55, 64, 55, 59, 64, 55, 52, 45, 52, 60, 52, 55, 60, 52, 57, 41, 48, 57, 48, 52, 57, 48, 53, 43, 50, 59, 50, 55, 59, 50, 47],
+      bass: [36, 33, 29, 31] }
   };
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -63,10 +65,28 @@
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
   }
+  // 부드럽게 이어지는 음: 천천히 커졌다가 길게 줄어들어요
+  function soft(m, t, dur, type, vol) {
+    if (!m) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = hz(m);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.06);
+    g.gain.setTargetAtTime(vol * 0.55, t + 0.06, dur * 0.4);
+    g.gain.setTargetAtTime(0, t + dur, 0.12);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.6);
+  }
   function schedule() {
     const song = SONGS[phase], beat = 60 / song.bpm / 2;
     const quiet = weather === 'rain' || weather === 'storm' ? 0.8 : 1; // 비 오면 음악은 살짝 작게
-    while (nextAt < ac.currentTime + 0.2) {
+    while (song.legato && nextAt < ac.currentTime + 0.2) {
+      const i = step % song.mel.length;
+      if (song.mel[i]) { let n = 1; while (n < song.mel.length && !song.mel[(i + n) % song.mel.length]) n++; soft(song.mel[i], nextAt, beat * n, song.lead, 0.13 * quiet); }
+      soft(song.arp[i], nextAt, beat * 1.8, 'triangle', 0.07 * quiet);
+      if (i % 8 === 0) soft(song.bass[i / 8], nextAt, beat * 8, 'triangle', 0.16 * quiet);
+      nextAt += beat; step++;
+    }
+    while (!song.legato && nextAt < ac.currentTime + 0.2) {
       const i = step % song.mel.length;
       note(song.mel[i], nextAt, beat * 0.9, song.lead, 0.13 * quiet);
       if (i % 2 === 0) note(song.bass[(i / 2) % song.bass.length], nextAt, beat * 1.8, 'triangle', 0.22 * quiet);

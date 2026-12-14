@@ -1,10 +1,10 @@
-// 첫 화면 애니메이션: 도트 지구가 빙글빙글 → 김해로 쭉 확대 → 구름이 덮었다가 걷히면 S4A 운동장
-// 쓰는 법: S.intro.prepare() 로 지구를 띄워 두고(암호 창 뒤에서 빙글빙글), 입장하면 S.intro.play()
+// 첫 화면: 화면 가득 우주와 도트 지구 → 지구를 누르면 음악과 함께 김해로 쭉 확대 → 구름이 걷히면 미니홈피
+// 쓰는 법: S.intro.wanted() 이면 S.intro.prepare()
 (function () {
   const S = (window.S4A = window.S4A || {});
-  const W = 240, H = 150;               // 작게 그리고 크게 늘려서 도트 느낌
+  let W = 240, H = 150;                 // 작게 그리고 크게 늘려서 도트 느낌 (화면 크기에 맞춰 바뀜)
   const HOME = { lat: 35.23, lon: 128.89 }; // 김해
-  const R0 = 46, R1 = 460;               // 지구 크기: 처음 → 다 확대했을 때
+  let R0 = 46, R1 = 460;                 // 지구 크기: 처음 → 다 확대했을 때
 
   // ---------- 세계 지도 (5도 칸, 위도 90→-90 한 줄씩, 경도 -180부터 칸 번호) ----------
   const WORLD = [
@@ -45,7 +45,7 @@
   const GRASS2 = [[132, 192, 106], [168, 218, 132], [196, 236, 160]];
   const SNOW = [[205, 214, 240], [232, 238, 252], [255, 255, 255]];
   const RIM = [207, 233, 255];
-  const STARS = Array.from({ length: 46 }, (_, i) => ({ x: Math.floor(Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1 * W), y: Math.floor(Math.abs(Math.sin(i * 78.233) * 12543.123) % 1 * H), p: i * 0.7 }));
+  let STARS = [], PUFFS = [];
 
   let canvas, ctx, img, wrap, caption, skipBtn;
   let lon0 = HOME.lon - 140, lat0 = 12, R = R0;
@@ -115,11 +115,6 @@
   }
 
   // 몽글몽글 구름: k=0 양옆으로 비켜 있음, k=1 화면을 다 덮음
-  const PUFFS = [];
-  for (let y = -6; y <= H + 6; y += 18) for (let x = -6; x <= W + 6; x += 22) {
-    const j = (x * 7 + y * 13) % 9;
-    PUFFS.push({ x: x + (j - 4), y: y + ((j * 5) % 7) - 3, r: 20 + (j % 4) * 3 });
-  }
   function drawClouds(k) {
     if (k <= 0) return;
     const off = (1 - ease(k)) * (W * 0.75);
@@ -145,6 +140,7 @@
       lon0 = from + (HOME.lon + Math.ceil((from - HOME.lon + 120) / 360) * 360 - from) * turn;
       lat0 = 12 + (HOME.lat - 12) * turn;
       R = R0 * Math.pow(R1 / R0, ease(span(1.1, 3.0)));
+      wrap.classList.add('flying');
       if (t < 3.3) {
         drawGlobe(time);
         drawPin(time, span(1.2, 1.6) * (1 - span(2.8, 3.1)));
@@ -167,40 +163,69 @@
     if (onDone) onDone();
   }
 
+  // 화면 크기에 맞춰 도화지, 지구, 별, 구름을 다시 잡아요
+  function resize() {
+    const px = Math.max(3, Math.ceil(innerWidth / 300));
+    W = Math.ceil(innerWidth / px); H = Math.ceil(innerHeight / px);
+    canvas.width = W; canvas.height = H; img = ctx.createImageData(W, H);
+    R0 = Math.round(Math.min(W, H) * 0.3); R1 = R0 * 10;
+    const rnd = (i, k) => { const v = Math.sin(i * k) * 43758.5453; return v - Math.floor(v); };
+    STARS = Array.from({ length: Math.round(W * H / 500) }, (_, i) => ({ x: Math.floor(rnd(i, 12.9898) * W), y: Math.floor(rnd(i, 78.233) * H), p: i * 0.7 }));
+    const k = H / 150;
+    PUFFS = [];
+    for (let y = -6 * k; y <= H + 6 * k; y += 18 * k) for (let x = -6 * k; x <= W + 6 * k; x += 22 * k) {
+      const j = Math.floor(rnd(x + y * 3, 3.7) * 9);
+      PUFFS.push({ x: x + (j - 4) * k, y: y + (((j * 5) % 7) - 3) * k, r: (20 + (j % 4) * 3) * k });
+    }
+  }
+
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function go() {
+    if (mode !== 'idle') return;
+    if (startBtn) startBtn.remove();
+    if (S.bgm && S.bgm.jingle) S.bgm.jingle();
+    from = lon0; t = 0; mode = 'play';
+  }
+  let startBtn = null;
+  function onKey(e) {
+    if (mode !== 'idle' || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault(); e.stopPropagation(); go();
+  }
+  // 마우스가 지구 위에 있나
+  function onGlobe(e) {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * W - W / 2, y = (e.clientY - r.top) / r.height * H - H / 2;
+    return x * x + y * y <= R * R;
+  }
+
   S.intro = {
-    // 오늘 이 창에서 처음 올 때만 보여줘요. 주소에 ?nointro 가 있거나 움직임 줄이기 설정이면 건너뛰어요
+    // 이 창에서 처음 올 때만 보여줘요. 주소에 ?nointro 가 있거나 움직임 줄이기 설정이면 건너뛰어요
     wanted() {
       const q = new URLSearchParams(location.search);
       return !reduce() && !sessionStorage.getItem('s4a-intro') && !q.has('nointro') && !q.has('scene') && !q.has('open');
     },
-    prepare(stage) {
+    prepare(done) {
+      onDone = () => { sessionStorage.setItem('s4a-intro', '1'); removeEventListener('keydown', onKey, true); removeEventListener('resize', resize); if (done) done(); };
       wrap = document.createElement('div'); wrap.className = 'intro';
-      canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
-      canvas.setAttribute('aria-hidden', 'true');
-      ctx = canvas.getContext('2d'); img = ctx.createImageData(W, H);
+      canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
+      ctx = canvas.getContext('2d');
+      const title = document.createElement('h1'); title.className = 'intro-title'; title.textContent = 'S4A 학교 미니홈피';
       caption = document.createElement('div'); caption.className = 'intro-say'; caption.hidden = true;
       skipBtn = document.createElement('button'); skipBtn.type = 'button'; skipBtn.className = 'pix small intro-skip';
       skipBtn.textContent = '건너뛰기 ▶▶';
       skipBtn.addEventListener('click', () => finish());
-      wrap.append(canvas, caption, skipBtn);
-      stage.appendChild(wrap);
+      startBtn = document.createElement('button'); startBtn.type = 'button'; startBtn.className = 'pix intro-start';
+      startBtn.textContent = '🌏 지구를 눌러 출발! ▶ PRESS START';
+      startBtn.addEventListener('click', go);
+      canvas.addEventListener('click', (e) => { if (onGlobe(e)) go(); });
+      canvas.addEventListener('mousemove', (e) => { canvas.style.cursor = mode === 'idle' && onGlobe(e) ? 'pointer' : 'default'; });
+      wrap.append(canvas, title, caption, skipBtn, startBtn);
+      document.body.appendChild(wrap);
+      resize(); addEventListener('resize', resize);
+      addEventListener('keydown', onKey, true);
       mode = 'idle'; raf = requestAnimationFrame(frame);
-    },
-    // 오락실처럼 ▶ PRESS START 를 누르면 출발하고 음악도 시작해요
-    play(done) {
-      onDone = done;
-      sessionStorage.setItem('s4a-intro', '1');
-      if (mode === 'off') { if (done) done(); return; }
-      const go = () => {
-        if (S.bgm && S.bgm.jingle) S.bgm.jingle();
-        from = lon0; t = 0; mode = 'play';
-      };
-      const start = document.createElement('button');
-      start.type = 'button'; start.className = 'pix intro-start'; start.textContent = '▶ PRESS START';
-      start.addEventListener('click', () => { start.remove(); go(); });
-      wrap.appendChild(start); start.focus();
+      startBtn.focus();
     },
   };
 })();

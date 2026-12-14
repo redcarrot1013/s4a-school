@@ -284,18 +284,24 @@ button.pix.primary { background: var(--pink); }
 .mem-promise { background: #fff4b8; border: 2px solid var(--line); padding: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .mem-promise p { margin: 0 !important; }
 
-/* 첫 화면: 도트 지구 → 김해 → 운동장 */
-.intro { position: absolute; inset: 0; z-index: 8; line-height: 1.4; transition: opacity 0.3s; }
+/* 첫 화면: 화면 가득 도트 지구 → 김해 → 미니홈피 */
+.intro { position: fixed; inset: 0; z-index: 100; line-height: 1.4; transition: opacity 0.3s; background: #2b2a55; }
+.intro.flying { background: transparent; }
 .intro.bye { opacity: 0; }
-.intro canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: default; }
+.intro canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.intro-title {
+  position: absolute; left: 50%; top: 7%; translate: -50% 0; margin: 0; white-space: nowrap;
+  font-size: clamp(22px, 4vw, 40px); color: #fff4b8; text-shadow: 3px 3px 0 #6b4f5c; letter-spacing: 2px; transition: opacity 0.4s;
+}
+.intro.flying .intro-title { opacity: 0; }
 .intro-say {
   position: absolute; left: 50%; bottom: 10%; translate: -50% 0; white-space: nowrap;
-  font-size: 15px; padding: 8px 14px; background: var(--yellow);
+  font-size: 17px; padding: 8px 14px; background: var(--yellow);
   border: 3px solid var(--line); box-shadow: 4px 4px 0 var(--line);
 }
-.intro-skip { position: absolute; right: 10px; top: 10px; }
+.intro-skip { position: absolute; right: 14px; top: 14px; }
 .intro-start {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: 18px; padding: 10px 18px;
+  position: absolute; left: 50%; bottom: 9%; translate: -50% 0; font-size: 18px; padding: 10px 18px; white-space: nowrap;
   animation: blink 1.1s steps(2, start) infinite;
 }
 @keyframes blink { 50% { opacity: 0.35; } }

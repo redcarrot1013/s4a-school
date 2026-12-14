@@ -75,15 +75,85 @@
     scheduleRain();
   }
   function applyRain() {}
+
+  // ---------- 첫 화면 음악 (10초, 차분한 레트로 8비트) ----------
+  // [시작 초, 음, 길이(초), 소리 모양, 크기]  지구 반짝 → 확대 → 구름 슈우 → 도착 띠링 → 학교 가는 노래
+  const JINGLE = (() => {
+    const ev = [];
+    [60, 67, 71, 76, 79, 76].forEach((m, i) => ev.push([i * 0.27, m, 0.5, 'triangle', 0.16]));          // 지구가 빙글: Cmaj7
+    [57, 64, 69, 72, 76, 81].forEach((m, i) => ev.push([1.62 + i * 0.27, m, 0.5, 'triangle', 0.16]));   // 쭉 확대: Am7
+    ev.push([0, 48, 1.6, 'triangle', 0.2], [1.62, 45, 1.6, 'triangle', 0.2]);
+    [72, 76, 79, 84].forEach((m, i) => ev.push([3.5 + i * 0.08, m, 1.3, 'triangle', 0.13]));            // 도착 띠링
+    ev.push([3.5, 84, 0.9, 'square', 0.025], [3.5, 41, 1.1, 'triangle', 0.2]);
+    const B = 0.36, S0 = 4.6;
+    [76, 0, 74, 72, 74, 0, 67, 0, 69, 72, 74, 76, 72, 0].forEach((m, i) => m && ev.push([S0 + i * B, m, B * 1.6, 'triangle', 0.17]));
+    [76, 0, 74, 72, 74, 0, 67, 0, 69, 72, 74, 76, 72, 0].forEach((m, i) => m && ev.push([S0 + i * B, m - 12, B * 0.8, 'square', 0.02]));
+    [41, 43, 45, 40, 41, 43, 48].forEach((m, i) => ev.push([S0 + i * B * 2, m, B * 1.9, 'triangle', 0.2]));
+    [48, 60, 64, 67, 72].forEach((m, i) => ev.push([S0 + 14 * B + i * 0.06, m, 1.4, 'triangle', 0.12])); // 마무리 도미솔
+    return ev;
+  })();
+  const JINGLE_LEN = 10.6;
+  let jbus = null, jTimer = 0, jingleOn = false;
+  function jnote(m, t, dur, type, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = hz(m);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(jbus); o.start(t); o.stop(t + dur + 0.05);
+  }
+  // 구름이 덮일 때 '슈우~' 바람 소리
+  function whoosh(t, len) {
+    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * len), ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2200, t + len * 0.6); f.frequency.exponentialRampToValueAtTime(600, t + len);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + len * 0.5); g.gain.linearRampToValueAtTime(0, t + len);
+    src.connect(f); f.connect(g); g.connect(jbus); src.start(t); src.stop(t + len);
+  }
+  let waiting = false;
+  const ignore = (e) => e.target.closest && e.target.closest('#bgm-btn, #bgm-vol');
+  function onGesture(e) { if (ignore(e)) return; disarm(); ac.resume(); if (!playing) startJingle(); }
+  function armGesture() { if (waiting) return; waiting = true; ['pointerdown', 'keydown'].forEach((n) => addEventListener(n, onGesture, true)); }
+  function disarm() { waiting = false; ['pointerdown', 'keydown'].forEach((n) => removeEventListener(n, onGesture, true)); }
+  function startJingle() {
+    stopJingle(); jingleOn = true; playing = true;
+    jbus = ac.createGain(); jbus.gain.value = 1; jbus.connect(master);
+    const echo = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(); // 살짝 메아리
+    echo.delayTime.value = 0.36; fb.gain.value = 0.28; wet.gain.value = 0.35;
+    jbus.connect(echo); echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(master);
+    const t0 = ac.currentTime + 0.05;
+    JINGLE.forEach(([at, m, dur, type, vol]) => jnote(m, t0 + at, dur, type, vol));
+    whoosh(t0 + 2.6, 0.9);
+    emit();
+    jTimer = setTimeout(() => { if (!jingleOn) return; jingleOn = false; playing = false; jbus = null; api.play(); }, JINGLE_LEN * 1000);
+  }
+  function stopJingle() {
+    clearTimeout(jTimer); jingleOn = false;
+    if (jbus) { const old = jbus; old.gain.setTargetAtTime(0, ac.currentTime, 0.05); setTimeout(() => old.disconnect(), 300); jbus = null; }
+  }
   function emit() { listeners.forEach((fn) => fn(api.info())); }
 
   const api = {
     play() {
-      setup(); ac.resume();
+      setup(); ac.resume(); disarm();
+      if (jingleOn) { stopJingle(); playing = false; }
       if (!playing) { playing = true; step = 0; nextAt = ac.currentTime + 0.05; timer = setInterval(schedule, 50); schedule(); applyRain(); }
       emit();
     },
+    // 첫 화면 음악을 틀고, 끝나면 평소 배경음악으로 이어져요
+    // 브라우저가 소리를 막으면(아직 한 번도 안 눌렀을 때) 화면을 처음 누르는 순간 시작해요
+    jingle() {
+      setup();
+      if (playing) return;
+      const p = ac.resume();
+      if (ac.state === 'running') return startJingle();
+      armGesture();
+      p.then(() => { if (ac.state === 'running' && waiting && !playing) { disarm(); startJingle(); } });
+    },
     pause() {
+      if (jingleOn) { stopJingle(); playing = false; emit(); return; }
       if (!playing) return;
       playing = false; clearInterval(timer);
       if (ac) ac.suspend();
@@ -99,6 +169,7 @@
     },
     info() {
       const rain = weather === 'storm' ? ' + 후두둑 빗방울' : weather === 'rain' ? ' + 또독또독 빗방울' : '';
+      if (jingleOn) return { playing, title: '반짝반짝 학교 가는 길' };
       return { playing, title: SONGS[phase].name + rain };
     },
     onChange(fn) { listeners.push(fn); }

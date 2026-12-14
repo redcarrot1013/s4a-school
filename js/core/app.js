@@ -142,8 +142,10 @@
     $('motto').textContent = store.motto;
     updateBadges();
   });
+  if (S.intro.wanted()) S.intro.prepare($('stage')); // 도트 지구 → 김해 → 운동장
   function afterEntry() {
     $('gate').hidden = true;
+    S.intro.play();
     if (!sessionStorage.getItem('s4a-visited')) { sessionStorage.setItem('s4a-visited', '1'); store.visit(); }
     setInterval(() => store.refresh(), 2 * 60 * 1000); // 2분마다 새 글 확인
   }

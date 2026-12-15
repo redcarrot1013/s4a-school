@@ -179,7 +179,6 @@
     }
   }
 
-  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function go() {
     if (mode !== 'idle') return;
@@ -200,10 +199,11 @@
   }
 
   S.intro = {
-    // 이 창에서 처음 올 때만 보여줘요. 주소에 ?nointro 가 있거나 움직임 줄이기 설정이면 건너뛰어요
+    // 이 창에서 처음 올 때만 보여줘요. 주소에 ?nointro 가 있으면 건너뛰어요
+    // '움직임 줄이기'가 켜진 컴퓨터(학교·사무실에 많음)에서도 보여줘요. 눌러야 출발하고 건너뛰기 버튼도 있어요
     wanted() {
       const q = new URLSearchParams(location.search);
-      return !reduce() && !sessionStorage.getItem('s4a-intro') && !q.has('nointro') && !q.has('scene') && !q.has('open');
+      return !sessionStorage.getItem('s4a-intro') && !q.has('nointro') && !q.has('scene') && !q.has('open');
     },
     prepare(done) {
       onDone = () => { sessionStorage.setItem('s4a-intro', '1'); removeEventListener('keydown', onKey, true); removeEventListener('resize', resize); if (done) done(); };

@@ -2,6 +2,7 @@
 window.buildWorld = function (scene, look, onError) {
 const T = THREE, P = look.pal, toy = look.toy;
 let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let gate = () => {};   // gate(0) 닫힘 … gate(1) 활짝 열림
 const tick = [], yard = new T.Group(), hall = new T.Group();
 scene.add(yard, hall); hall.position.x = 1000; hall.visible = false;
 const safe = (code, fn) => { try { fn(); } catch (e) { console.error('[' + code + '-01]', e); onError && onError(code + '-01'); } };
@@ -230,15 +231,34 @@ safe('계약동', () => {
   for (const x of [-.6, .6]) box(t, .3, .2, .05, M('#fff3c4'), x, .95, 2.77);
 });
 safe('교문', () => {
-  const ir = M('#476554'), gt = M('#3f5c4c');
+  const ir = M('#476554'), gt = M(toy ? '#2f8f73' : '#3d6450', { roughness: .6 }), leaves = [];
   for (const s of [-1, 1]) {
     const x = s * 6.1;
     box(yard, 1.5, 4.1, 1.5, brick(2.2, 6), x, 2.05, -1); box(yard, 1.9, .3, 1.9, wall, x, 4.25, -1); box(yard, 1.4, .25, 1.4, wall, x, 4.5, -1);
     mesh(new T.SphereGeometry(.42, 18, 14), M('#fff6d8', { emissive: '#ffe7a8', emissiveIntensity: .25 }), yard, x, 4.95, -1);
     box(yard, 36, 1.3, .5, brick(40, 2), s * 25, .65, -1); box(yard, 36, .18, .7, wall, s * 25, 1.38, -1); box(yard, 36, .07, .07, ir, s * 25, 2.35, -1);
     for (let i = 0; i < 60; i++) cyl(yard, .035, .035, 1, ir, s * (7.6 + i * .58), 1.9, -1, 5);
-    for (let i = 0; i < 9; i++) box(yard, .07, 2.1, .07, gt, s * 5.1, 1.25, -1.6 - i * .42); for (const y of [.35, 1.2, 2.3]) box(yard, .08, .1, 3.5, gt, s * 5.1, y, -3.3);
+    // 철문 한 짝: 기둥 쪽 경첩을 축으로 안쪽으로 열려요
+    const W = 5.28, H = 3.5, d = new T.Group(); d.position.set(s * 5.32, .12, -1); yard.add(d); leaves.push([d, s]);
+    const face = Tx(tex(1024, 680, (g, w, h) => {
+      g.fillStyle = toy ? '#37a080' : '#4a755f'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 26; i++) { const x = i * w / 26; g.fillStyle = 'rgba(255,255,235,.13)'; g.fillRect(x, 0, 6, h); g.fillStyle = 'rgba(10,30,20,.24)'; g.fillRect(x + 6, 0, 5, h); }
+      stain(g, w, h, 46, .3);
+      if (!toy) for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(135,72,36,${R() * .45})`; g.beginPath(); g.ellipse(R() * w, h - R() * R() * h * .4, 2 + R() * 9, 2 + R() * 6, 0, 0, 7); g.fill(); }
+    }));
+    box(d, W, H, .07, [gt, gt, gt, gt, face, face], -s * W / 2, H / 2, 0);
+    for (const y of [.07, 1.2, 2.4, H]) box(d, W, .15, .17, gt, -s * W / 2, y, 0);
+    for (const x of [.07, W / 2, W - .07]) box(d, .15, H, .17, gt, -s * x, H / 2, 0);
+    for (let i = 0; i < 18; i++) { const x = .16 + i * (W - .32) / 17, top = .34 + .42 * (x / W) ** 2; box(d, .06, top, .06, gt, -s * x, H + top / 2, 0); mesh(new T.ConeGeometry(.085, .24, 6), M('#d9b65a', { roughness: .5 }), d, -s * x, H + top + .1, 0); }   // 창살 끝
+    const gold = M('#e3bd58', { roughness: .45 });   // 무궁화 교표와 문고리
+    for (const z of [-1, 1]) {
+      const e = new T.Group(); e.position.set(-s * W * .74, 1.8, z * .06); e.rotation.x = z * Math.PI / 2; d.add(e);
+      cyl(e, .46, .46, .05, M('#f4ecd2'), 0, 0, 0, 30); mesh(new T.TorusGeometry(.46, .045, 8, 30), gold, e).rotation.x = Math.PI / 2;
+      for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 + Math.PI / 2; cyl(e, .15, .15, .07, M('#d0708d'), Math.cos(a) * .2, .01, -z * Math.sin(a) * .2, 16); } cyl(e, .1, .1, .1, gold, 0, .02, 0, 14);
+      mesh(new T.TorusGeometry(.15, .032, 8, 22), gold, d, -s * (W - .32), 1.62, z * .12);
+    }
   }
+  gate = (k) => { for (const [d, s] of leaves) d.rotation.y = -s * 1.62 * k; };
   const f = '"Gowun Batang","Batang",serif';
   sign(yard, SCHOOL.name, .62, 2.3, -6.1, 2.4, -.2, { vert: 1, bg: '#efe7cf', fg: '#1f2a24', font: f }); sign(yard, '꿈을키우는곳', .5, 2.5, 6.1, 2.4, -.2, { vert: 1, bg: '#6b4a30', fg: '#f7ebcd', font: f });
 });
@@ -327,5 +347,5 @@ safe('복도', () => {
   for (const x of [-7.9, 7.9]) { cyl(hall, .26, .2, .45, M('#b7603f'), x, .22, .8, 18); for (let i = 0; i < 9; i++) mesh(new T.SphereGeometry(.22, 8, 6), M(P.leaf[i % 4]), hall, x + (R() - .5) * .4, .7 + i * .1, .8 + (R() - .5) * .4).scale.set(.6, 1.5, .6); }
   cyl(hall, .13, .13, .48, M('#c43a30'), -3.62, .26, .4);
 });
-return { yard, hall, step(t) { for (const f of tick) f(t); } };
+return { yard, hall, gate, step(t) { for (const f of tick) f(t); } };
 };

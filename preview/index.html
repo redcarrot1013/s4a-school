@@ -5,16 +5,16 @@
 <meta name="robots" content="noindex">
 <title>학교 홈페이지 시안</title>
 <link rel="stylesheet" href="lib/fonts/fonts.css?v=45dacc32">
-<link rel="stylesheet" href="src/style.css?v=76846cff">
+<link rel="stylesheet" href="src/style.css?v=d6deb793">
 </head>
 <body>
-<canvas id="view" aria-label="교문에서 바라본 학교 운동장"></canvas>
+<canvas id="view" aria-label="닫힌 교문. 누르면 열리고 학교 운동장이 보여요"></canvas>
 <div id="stamp" aria-hidden="true">88.09.17</div>
 <div id="tags"></div>
 <header>
   <div class="left"><div id="where" aria-live="polite">교문 앞</div><button id="back" hidden></button></div>
 </header>
-<button id="start">교문으로 들어가기</button>
+<button id="start">교문 열기</button>
 <nav id="quick" aria-label="바로 가기" hidden></nav>
 <section id="board" role="dialog" aria-labelledby="bt" hidden>
   <h2 id="bt"></h2><button id="bx" aria-label="닫기">✕</button>
@@ -26,8 +26,8 @@
 <script src="src/places.js?v=9b9f50c5"></script>
 <script src="src/looks.js?v=7fcb5013"></script>
 <script src="src/animals.js?v=dc80344d"></script>
-<script src="src/world.js?v=fa04bff1"></script>
-<script src="src/app.js?v=cca85d71"></script>
+<script src="src/world.js?v=54f8e97c"></script>
+<script src="src/app.js?v=8a921c41"></script>
 <script>
 // 시작 점검: 오래된 브라우저에서도 읽히는 옛날 문법으로만 써요
 window.onload = function () { if (window.__started && window.THREE && window.PLACES && window.LOOKS && window.buildWorld) return; var t = document.getElementById('toast'); t.removeAttribute('hidden');

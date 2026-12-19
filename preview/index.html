@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>학교 홈페이지 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="view" aria-label="교문에서 바라본 학교 운동장"></canvas>
+<div id="stamp" aria-hidden="true">87.10.13</div>
+<div id="tags"></div>
+<header>
+  <div class="left"><div id="where" aria-live="polite">교문 앞</div><button id="back" hidden></button></div>
+</header>
+<button id="start">교문으로 들어가기</button>
+<nav id="quick" aria-label="바로 가기" hidden></nav>
+<section id="board" role="dialog" aria-labelledby="bt" hidden>
+  <h2 id="bt"></h2><button id="bx" aria-label="닫기">✕</button>
+  <div id="btabs"></div><ul id="brows"></ul><p class="ex">시안이라 글은 모두 예시예요.</p>
+</section>
+<div id="toast" role="status" hidden></div><div id="fade"></div>
+<script src="lib/three.min.js"></script>
+<script src="src/places.js"></script>
+<script src="src/looks.js"></script>
+<script src="src/animals.js"></script>
+<script src="src/world.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

@@ -56,7 +56,13 @@ function go(p, ms = 1700) {
 function board(p) {
   const b = p.board; $('#bt').textContent = b.title;
   const rows = (k) => $('#brows').replaceChildren(...b.rows.slice(k).concat(b.rows.slice(0, k)).map((r) => { const l = document.createElement('li'); r.forEach((c, i) => { const s = document.createElement(['b', 'span', 'time'][i]); s.textContent = c; l.append(s); }); return l; }));
-  $('#btabs').replaceChildren(...b.tabs.map((t, i) => { const x = document.createElement('button'); x.textContent = t; x.setAttribute('aria-pressed', i === 0); x.onclick = () => { [...$('#btabs').children].forEach((c) => c.setAttribute('aria-pressed', c === x)); rows(i); }; return x; }));
+  const show = (i) => {   // 프로그램이 달린 탭이면 글 대신 여는 단추
+    const a = (b.apps || {})[b.tabs[i]]; if (!a) return rows(i);
+    const l = document.createElement('li'), t = document.createElement('p'), g = document.createElement('a'); l.className = 'app'; t.textContent = a.text;
+    g.href = location.protocol === 'file:' ? a.local : a.url; g.textContent = a.button; l.append(t, g);
+    $('#brows').replaceChildren(l);
+  };
+  $('#btabs').replaceChildren(...b.tabs.map((t, i) => { const x = document.createElement('button'); x.textContent = t; x.setAttribute('aria-pressed', i === 0); x.onclick = () => { [...$('#btabs').children].forEach((c) => c.setAttribute('aria-pressed', c === x)); show(i); }; return x; }));
   rows(0); $('#board').hidden = false; $('#bx').focus({ preventScroll: true });
 }
 function close() { $('#board').hidden = true; open = null; }

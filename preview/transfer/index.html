@@ -1,25 +1,31 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>공무직 전보</title>
 <style id="gate-css">body{margin:0;min-height:100vh;display:grid;place-items:center;background:#23473b;color:#1d2a26;font:17px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}form{background:#fff;border-radius:14px;padding:28px;width:min(420px,calc(100vw - 32px));box-sizing:border-box}h1{margin:0 0 6px;font-size:24px}p{margin:0 0 16px}input,button{box-sizing:border-box;width:100%;min-height:50px;font:inherit;border-radius:8px}input{border:1px solid #84958d;padding:6px 14px;letter-spacing:1px}button{margin-top:10px;border:0;background:#23473b;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid #24588a;outline-offset:2px}#msg{margin:12px 0 0;min-height:27px;color:#b3261e}a{color:#1d4a75}</style></head>
 <body><form id="gate"><h1>공무직 전보 시범판</h1><p>받으신 입장 번호를 적어 주세요.</p><input id="pass" aria-label="입장 번호" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="예: abcd-efgh-jkmn" required><button id="go">들어가기</button><p id="msg" role="status"></p><a href="../index.html?at=admin">← 행정실로</a></form>
+<script>if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.replace('https:' + location.href.slice(5));</script>
+<script src="inflate.js?v=96d7e6d0"></script>
 <script>
 (() => {
   const $ = (i) => document.getElementById(i), KEY = 'transfer-pass', norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
   const keep = { get() { try { return localStorage.getItem(KEY); } catch { return null; } }, set(v) { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} } };
   async function open(pass) {
-    const r = await fetch('data.bin', { cache: 'no-cache' }); if (!r.ok) throw Error('전보-01');
-    const u = new Uint8Array(await r.arrayBuffer()), base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    let txt; try { const r = await fetch('data.txt', { cache: 'no-cache' }); if (!r.ok) throw 0; txt = await r.text(); } catch { throw Error('전보-01'); }
+    if (!/^[A-Za-z0-9+/=]+$/.test(txt)) throw Error('전보-03');   // 인터넷 차단 안내 화면 같은 다른 내용이 온 경우
+    const u = Uint8Array.from(atob(txt), (c) => c.charCodeAt(0)), base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: u.slice(0, 16), iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     let z; try { z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(16, 28) }, key, u.slice(28)); } catch { throw Error('번호'); }
-    return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    return JSON.parse(new TextDecoder().decode(INFLATE(new Uint8Array(z))));
   }
   async function enter(pass) {
-    $('go').disabled = true; $('msg').textContent = '여는 중이에요…';
+    $('go').disabled = true; $('msg').textContent = '여는 중이에요… 느린 인터넷에서는 20초쯤 걸려요.';
     try {
       const a = await open(norm(pass)); keep.set(norm(pass));
       document.title = a.title; $('gate-css').remove(); const st = document.createElement('style'); st.textContent = a.css; document.head.append(st); document.body.innerHTML = a.body; a.js.forEach((s) => (0, eval)(s));
-    } catch (e) { console.warn(e); if (!$('gate')) { document.body.textContent = '화면을 여는 중 문제가 생겼어요. (전보-02: ' + e.message + ')'; return; } if (e.message === '번호') keep.set(null); $('go').disabled = false; $('msg').textContent = e.message === '번호' ? '입장 번호가 달라요. 다시 확인해 주세요.' : '자료를 불러오지 못했어요. 잠시 뒤 다시 해 주세요. (' + e.message + ')'; }
+    } catch (e) { console.warn(e); if (!$('gate')) { document.body.textContent = '화면을 여는 중 문제가 생겼어요. (전보-02: ' + e.message + ')'; return; } if (e.message === '번호') keep.set(null); $('go').disabled = false; $('msg').textContent = e.message === '번호' ? '입장 번호가 달라요. 다시 확인해 주세요.' : '자료를 불러오지 못했어요. 이 인터넷에서 막혔을 수 있어요. 잠시 뒤 다시 해 보고, 계속 안 되면 괄호 안 번호를 알려 주세요. (' + e.message + ')'; }
   }
   $('gate').onsubmit = (e) => { e.preventDefault(); enter($('pass').value); };
+  if (/KAKAOTALK/i.test(navigator.userAgent)) { const a = document.createElement('a'); a.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); a.textContent = '카카오톡 안에서는 엑셀 저장이 안 될 수 있어요. 여기를 눌러 인터넷 창으로 열어 주세요.'; a.style.cssText = 'display:block;margin:0 0 14px;font-weight:700'; $('gate').prepend(a); }
+  window.__gate = true;
   const saved = keep.get(); if (saved) enter(saved);
 })();
-</script></body></html>
+</script>
+<script>if (!window.__gate) document.getElementById('msg').innerHTML = '이 인터넷 창은 오래돼서 열 수 없어요. 엣지나 크롬으로 열어 주세요. (전보-04)';</script></body></html>

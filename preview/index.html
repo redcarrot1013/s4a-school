@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>학교 홈페이지 시안</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
-<link rel="stylesheet" href="src/style.css">
+<link rel="stylesheet" href="lib/fonts/fonts.css?v=45dacc32">
+<link rel="stylesheet" href="src/style.css?v=76846cff">
 </head>
 <body>
 <canvas id="view" aria-label="교문에서 바라본 학교 운동장"></canvas>
@@ -21,11 +21,17 @@
   <div id="btabs"></div><ul id="brows"></ul><p class="ex">시안이라 글은 모두 예시예요.</p>
 </section>
 <div id="toast" role="status" hidden></div><div id="fade"></div>
-<script src="lib/three.min.js"></script>
-<script src="src/places.js"></script>
-<script src="src/looks.js"></script>
-<script src="src/animals.js"></script>
-<script src="src/world.js"></script>
-<script src="src/app.js"></script>
+<script>window.addEventListener("error", function (e) { if (e.target && e.target.src) window.__lost = true; }, true);</script>
+<script src="lib/three.min.js?v=766f937d"></script>
+<script src="src/places.js?v=9b9f50c5"></script>
+<script src="src/looks.js?v=7fcb5013"></script>
+<script src="src/animals.js?v=dc80344d"></script>
+<script src="src/world.js?v=fa04bff1"></script>
+<script src="src/app.js?v=cca85d71"></script>
+<script>
+// 시작 점검: 오래된 브라우저에서도 읽히는 옛날 문법으로만 써요
+window.onload = function () { if (window.__started && window.THREE && window.PLACES && window.LOOKS && window.buildWorld) return; var t = document.getElementById('toast'); t.removeAttribute('hidden');
+  t.innerHTML = window.THREE && !window.__started && !window.__lost ? '이 인터넷 창은 오래돼서 화면을 열 수 없어요. 엣지나 크롬으로 열어 주세요. (화면-02)' : '파일을 다 받지 못했어요. <a href="javascript:location.reload()">다시 열기</a> (화면-03)'; };
+</script>
 </body>
 </html>

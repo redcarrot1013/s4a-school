@@ -7,6 +7,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#c9b98f;color:var(--in
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#photo{position:fixed;inset:0;background:center/cover no-repeat}
 #fade{position:fixed;inset:0;background:#f7edd3;opacity:0;pointer-events:none;transition:opacity .35s}
 #fade.on{opacity:1}
 header{position:fixed;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;z-index:2}
@@ -38,7 +39,8 @@ header>*{pointer-events:auto}
 #brows b{color:var(--accent)}
 #brows time{font-variant-numeric:tabular-nums}
 .ex{margin:10px 0 0;font-size:14px}
-#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r);z-index:4}
+#toast a{color:#ffe08a}
+#toast{width:max-content;max-width:calc(100vw - 24px);position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r);z-index:4}
 #stamp{display:none;position:fixed;right:34px;bottom:92px;color:#f2590c;font:700 24px/1 Consolas,monospace;letter-spacing:.08em;text-shadow:0 0 5px #ffb08066;pointer-events:none}
 .film #stamp{display:block}
 @media(max-width:700px){

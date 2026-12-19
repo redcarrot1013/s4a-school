@@ -1,7 +1,8 @@
 // 걷기(화면 이동), 누르기, 게시판 창
 (async function () {
+window.__started = true;
 const T = THREE, q = new URLSearchParams(location.search), key = LOOKS[q.get('look')] ? q.get('look') : 'film', look = LOOKS[key];
-const $ = (s) => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;   // calm: 움직임 줄이기가 켜진 컴퓨터 → 장면은 똑같이 움직이되 걸음 흔들림만 빼요
 document.body.className = key;
 document.querySelectorAll('#looks a').forEach((a) => { if (a.dataset.look === key) a.setAttribute('aria-current', 'page'); });
 const toast = (m) => { const e = $('#toast'); e.textContent = m; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, 6000); };
@@ -11,13 +12,20 @@ await Promise.race([Promise.allSettled([document.fonts.load('20px "Black Han San
 
 let renderer = null, world = { step() {}, yard: new T.Group(), hall: new T.Group() }, rt, post, quad, pcam;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .3, 900);
-try { renderer = new T.WebGLRenderer({ canvas: $('#view'), powerPreference: 'high-performance' }); } catch (e) { toast('입체 화면을 못 열었어요. 아래 이름을 누르면 게시판은 볼 수 있어요. (화면-01)'); }
+let slow = 0;   // 0 보통, 1·2 가벼운 그림, 3 사진
+// 입체 화면이 안 되거나 너무 느린 컴퓨터: 같은 자리에서 찍어 둔 사진으로 보여 줘요. 누르기와 게시판은 그대로 돼요
+function photo(code) {
+  if (slow === 3) return; slow = 3; renderer = null; const im = document.createElement('div'); im.id = 'photo'; $('#view').before(im); $('#view').style.opacity = 0; scenery();
+  toast('이 컴퓨터에 맞춰 사진 화면으로 보여 드려요. 게시판은 그대로 쓸 수 있어요. (' + code + ')');
+}
+function scenery() { const im = $('#photo'); if (im) im.style.backgroundImage = `url(lib/photo/${at}.jpg)`; }
+try { if (q.get('photo')) throw Error('사진 화면 점검'); renderer = new T.WebGLRenderer({ canvas: $('#view'), powerPreference: 'high-performance' }); } catch (e) { console.warn(e); }
 if (renderer) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; scene.fog = new T.Fog(...look.fog);
   const sun = new T.DirectionalLight(...look.sun); sun.position.set(-55, 62, 38); sun.target.position.set(0, 0, -38); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
   Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 62, bottom: -62, near: 1, far: 230 }); sun.shadow.normalBias = .06; scene.add(sun, sun.target, new T.HemisphereLight(...look.hemi));
   world = buildWorld(scene, look, (c) => toast('일부 그림을 못 그렸어요. (' + c + ')'));
-  rt = new T.WebGLRenderTarget(4, 4, { samples: 4, type: T.HalfFloatType, depthTexture: new T.DepthTexture(4, 4) });
+  rt = new T.WebGLRenderTarget(4, 4, { samples: 4, type: renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float') ? T.HalfFloatType : T.UnsignedByteType, depthTexture: new T.DepthTexture(4, 4) });
   post = new T.ShaderMaterial({ uniforms: { tC: { value: rt.texture }, tD: { value: rt.depthTexture }, px: { value: new T.Vector2() }, time: { value: 0 }, near: { value: cam.near }, far: { value: cam.far } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: look.frag, depthTest: false });
   quad = new T.Scene(); quad.add(new T.Mesh(new T.PlaneGeometry(2, 2), post)); pcam = new T.Camera();
 }
@@ -33,18 +41,18 @@ const tags = PLACES.map((p) => {
 function hover(id) { for (const t of tags) t.b.classList.toggle('on', t.p.id === id); $('#view').style.cursor = id ? 'pointer' : ''; }
 function fly(p, l, ms, done) {
   yawT = pitchT = 0;
-  if (still || !ms) { pos.copy(V(p)); tgt.copy(V(l)); yaw = pitch = 0; anim = null; if (done) done(); return; }
+  if (!ms) { pos.copy(V(p)); tgt.copy(V(l)); yaw = pitch = 0; anim = null; if (done) done(); return; }
   anim = { p0: pos.clone(), l0: tgt.clone(), p1: V(p), l1: V(l), t0: performance.now(), ms, done };
 }
 function ui() {
   $('#back').hidden = at === 'gate'; $('#back').textContent = open ? '← 뒤로' : at === 'hall' ? '← 운동장으로' : '← 교문 밖으로';
   $('#start').hidden = at !== 'gate'; $('#quick').hidden = at === 'gate'; $('#where').textContent = { gate: '교문 앞', yard: '운동장', hall: '본관 1층' }[at];
 }
-function enter(w) { at = w; world.hall.visible = w === 'hall'; world.yard.visible = w !== 'hall'; }
+function enter(w) { at = w; scenery(); world.hall.visible = w === 'hall'; world.yard.visible = w !== 'hall'; }
 function to(w, ms = 1700) {
   const cut = (at === 'hall') !== (w === 'hall');
   const set = () => { enter(w); if (cut) { pos = V(views[w].pos); tgt = V(views[w].look); if (w === 'hall') pos.z += 2.2; } ui(); fly(views[w].pos, views[w].look, ms); };
-  if (!cut || still || !ms) return set();
+  if (!cut || !ms) return set();
   anim = null; $('#fade').classList.add('on'); setTimeout(() => { set(); $('#fade').classList.remove('on'); }, 380);
 }
 function go(p, ms = 1700) {
@@ -89,16 +97,28 @@ cv.onpointercancel = () => { down = null; };
 
 function size() {
   const w = innerWidth, h = innerHeight; cam.aspect = w / h; cam.fov = Math.min(78, Math.max(46, 2 * Math.atan(Math.tan(41 * Math.PI / 180) / cam.aspect) * 180 / Math.PI)); cam.updateProjectionMatrix();
-  if (!renderer) return; const r = Math.min(devicePixelRatio || 1, 1.5); renderer.setPixelRatio(r); renderer.setSize(w, h, false); rt.setSize(Math.floor(w * r), Math.floor(h * r)); post.uniforms.px.value.set(1 / w, 1 / h);
+  if (!renderer) return; const r = Math.min(devicePixelRatio || 1, [1.5, 1, .6][slow]); renderer.setPixelRatio(r); renderer.setSize(w, h, false); rt.setSize(Math.floor(w * r), Math.floor(h * r)); post.uniforms.px.value.set(1 / w, 1 / h);
 }
 addEventListener('resize', size); size();
 
+// 그림이 느리면 한 단계씩 가볍게, 그래도 느리면 사진으로
+let t0 = 0, n = 0, rest = 0;
+function pace(now) {
+  if (document.hidden || !t0) { t0 = now; n = 0; return; }
+  n++; if (now - t0 < 2500) return;
+  const ms = (now - t0) / n; t0 = now; n = 0; window.__ms = ms; if (++rest < 2) return;   // 처음 한 번은 준비 시간이라 세지 않아요
+  if (ms < (slow ? 90 : 60)) return;
+  if (ms > 450) photo('화면-05'); else if (slow < 2) { slow++; rest = 0; renderer.shadowMap.autoUpdate = false; if (slow === 1) { rt.samples = 0; rt.dispose(); } size(); } else if (ms > 200) photo('화면-05');
+}
+document.addEventListener('visibilitychange', () => { t0 = 0; });
+$('#view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); photo('화면-06'); });
+
 const v = new T.Vector3(), eu = new T.Euler(0, 0, 0, 'YXZ');
 function frame(now) {
-  const t = still ? 3 : now / 1000;
+  const t = now / 1000;
   if (anim) {
     const a = anim, k = Math.min(1, Math.max(0, (now - a.t0) / a.ms)), s = k * k * (3 - 2 * k); pos.lerpVectors(a.p0, a.p1, s); tgt.lerpVectors(a.l0, a.l1, s);
-    if (k < 1) pos.y += Math.sin(k * a.ms / 1000 * 8) * .05 * Math.sin(k * Math.PI); else { anim = null; if (a.done) a.done(); }
+    if (k < 1) pos.y += calm ? 0 : Math.sin(k * a.ms / 1000 * 8) * .05 * Math.sin(k * Math.PI); else { anim = null; if (a.done) a.done(); }
   }
   yaw += (yawT - yaw) * .14; pitch += (pitchT - pitch) * .14;
   const ox = at === 'hall' ? 1000 : 0; cam.position.copy(pos); cam.position.x += ox; v.copy(tgt); v.x += ox; cam.lookAt(v); eu.setFromQuaternion(cam.quaternion, 'YXZ'); eu.y += yaw; eu.x += pitch; cam.quaternion.setFromEuler(eu); cam.updateMatrixWorld();
@@ -106,11 +126,12 @@ function frame(now) {
     v.set(p.tag[0] + (p.where === 'hall' ? 1000 : 0), p.tag[1], p.tag[2]).project(cam); const show = p.where === at && !open && !anim && v.z < 1 && Math.abs(v.x) < 1.02; b.hidden = !show;
     if (show) { const hw = b.offsetWidth / 2 + 8, x = Math.max(hw, Math.min(innerWidth - hw, (v.x + 1) / 2 * innerWidth)); b.style.transform = `translate(${x}px,${Math.max(130, (1 - v.y) / 2 * innerHeight - 14)}px) translate(-50%,-100%)`; }
   }
-  if (renderer) { world.step(t); post.uniforms.time.value = t; renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(quad, pcam); }
+  if (renderer) try { pace(now); if (slow === 1 || slow === 2) renderer.shadowMap.needsUpdate = (window.__frames || 0) % 8 === 0; if (renderer) { world.step(t); post.uniforms.time.value = t; renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(quad, pcam); } } catch (e) { console.warn(e); photo('화면-04'); }
   window.__frames = (window.__frames || 0) + 1; requestAnimationFrame(frame);
 }
+if (!renderer) photo('화면-01');
 ui(); const w = q.get('at'), wp = PLACES.find((x) => x.id === w); const spot = (q.get('cam') || '').split(',').map(Number);   // ?cam=x,y,z,보는x,y,z : 점검용
 if (spot.length === 6) { to('yard', 0); fly(spot.slice(0, 3), spot.slice(3), 0); } else if (w === 'yard' || w === 'hall') to(w, 0); else if (wp) go(wp, 0);   // 주소로 바로 보기
-window.__state = () => ({ at, open: open && open.id, anim: !!anim, board: !$('#board').hidden, toast: !$('#toast').hidden });
+window.__state = () => ({ at, open: open && open.id, anim: !!anim, board: !$('#board').hidden, toast: !$('#toast').hidden, slow });
 requestAnimationFrame(frame);
 })();

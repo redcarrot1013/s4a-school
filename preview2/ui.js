@@ -27,7 +27,8 @@ const first = (id) => byId[id]?.board?.rows?.[0]?.[1] || '새 글이 없어요';
 // ── 모두의 게시판 (시안: 이 컴퓨터에만 저장)
 const KEY = 'school-board-demo', CATS = ['전체', '자유', '질문', '건의'];
 let posts; try { const saved = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(saved)) posts = saved.filter((p) => p && p.title && Array.isArray(p.c)); } catch {}
-posts ||= [{ id: 3, cat: '자유', title: '점심 먹고 운동장 한 바퀴 하실 분', body: '12시 40분에 운동장에서 만나요.', who: '체육쌤', day: '1.1', c: [['급식실', '저요!']] }, { id: 2, cat: '질문', title: '전보 신청서는 어디서 쓰나요?', body: '올해 처음이라 여쭤봐요.', who: '새내기', day: '12.31', c: [['행정실', '아래 "공무직 전보" 쪽지를 누르시면 돼요.']] }, { id: 1, cat: '건의', title: '2층 정수기 온수가 안 나와요', body: '확인 부탁드립니다.', who: '3학년 담임', day: '12.30', c: [] }];
+const md = (ago = 0) => { const d = new Date(Date.now() - ago * 86400000); return (d.getMonth() + 1) + '.' + d.getDate(); };
+posts ||= [{ id: 3, cat: '자유', title: '점심 먹고 운동장 한 바퀴 하실 분', body: '12시 40분에 운동장에서 만나요.', who: '체육쌤', day: md(0), c: [['급식실', '저요!']] }, { id: 2, cat: '질문', title: '전보 신청서는 어디서 쓰나요?', body: '올해 처음이라 여쭤봐요.', who: '새내기', day: md(1), c: [['행정실', '아래 "공무직 전보" 쪽지를 누르시면 돼요.']] }, { id: 1, cat: '건의', title: '2층 정수기 온수가 안 나와요', body: '확인 부탁드립니다.', who: '3학년 담임', day: md(2), c: [] }];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(posts)); } catch {} };
 let cat = '전체', view = null, writing = false;
 const button = (t, c, fn) => { const b = el('button', c, t); b.type = 'button'; b.onclick = fn; return b; };
@@ -40,7 +41,7 @@ function boardPanel() {
     const f = el('form', 'form'), sel = el('select'), who = input('input', '이름 또는 별명', 12), title = input('input', '제목', 40), text = input('textarea', '내용 (이름·전화번호 같은 개인정보는 적지 마세요)', 500);
     for (const c of CATS.slice(1)) sel.append(new Option(c, c, false, c === cat)); sel.setAttribute('aria-label', '분류');
     f.append(sel, who, title, text, el('button', 'write', '올리기'), button('취소', '', () => { writing = false; dock(); }));
-    f.onsubmit = (e) => { e.preventDefault(); if (![who, title, text].every((x) => x.value.trim())) return; const p = { id: Date.now(), cat: sel.value, title: title.value.trim(), body: text.value.trim(), who: who.value.trim(), day: (today.getMonth() + 1) + '.' + today.getDate(), c: [], mine: true }; posts.unshift(p); save(); writing = false; view = p.id; dock(); };
+    f.onsubmit = (e) => { e.preventDefault(); if (![who, title, text].every((x) => x.value.trim())) return; const p = { id: Date.now(), cat: sel.value, title: title.value.trim(), body: text.value.trim(), who: who.value.trim(), day: md(), c: [], mine: true }; posts.unshift(p); save(); writing = false; view = p.id; dock(); };
     body.append(f);
   } else if (view) {
     const p = posts.find((x) => x.id === view); body.append(button('← 목록', 'back', () => { view = null; dock(); }), el('h3', '', p.title), el('p', 'meta', p.cat + ' · ' + p.who + ' · ' + p.day), el('p', 'text', p.body));
@@ -56,7 +57,20 @@ function boardPanel() {
   return box;
 }
 
+// 새 글 표시: 오늘 올라온 글 수. 밤 12시가 지나면 저절로 0이 돼요. 글은 지우지 않아요.
+const isNew = (day, id) => id > 1e12 ? new Date(id).toDateString() === new Date().toDateString() : day === md() || day === md().split('.').map((n) => n.padStart(2, '0')).join('.');
+function badges() {
+  for (const b of $('#menu').children) {
+    const id = b.dataset.id, n = id === 'board' ? posts.filter((p) => isNew(p.day, p.id)).length : (byId[id]?.board?.rows || []).filter((r) => isNew(r[2])).length;
+    let mark = b.querySelector('.badge'); if (!n) { mark?.remove(); continue; }
+    if (!mark) { mark = el('em', 'badge'); b.append(mark); } mark.textContent = n > 99 ? '99+' : n; mark.setAttribute('aria-label', '새 글 ' + n + '개');
+  }
+}
+let dateShown = new Date().toDateString();
+setInterval(() => { const d = new Date(); if (d.toDateString() === dateShown) return; dateShown = d.toDateString(); $('#hello').textContent = d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }); $('#date').textContent = '우리학교 · 주번: ' + (d.getDate() % 2 ? '청팀' : '백팀'); badges(); }, 30000);
+
 function dock() {
+  window.safe('새글-01', badges);
   const d = $('#dock');
   if (now === 'board') return d.replaceChildren(window.safe('게시판-01', boardPanel, el('section', 'board', '게시판을 열 수 없어요.')));
   if (now === 'home') { const g = el('div', 'cards cork'); g.append(card('c1', '교무 공지', first('teacher'), '교무실에서 보기', 'teacher'), card('c2', '급식소', first('meal'), '식단과 위생', 'meal'), card('c3', '행정실', first('admin'), '증명서·시설 수리', 'admin'), card('c4', '공무직 전보', '내 점수와 등수 보기', '전보 프로그램 열기 →', '', 'https://redcarrot1013.github.io/s4a-school/preview/transfer/')); return d.replaceChildren(g); }

@@ -19,6 +19,7 @@ try {
   const names = await E(`[...document.querySelectorAll('#menu button')].map((b) => b.dataset.id)`) || [];
   for (const n of names) await check('메뉴 ' + n, `(document.querySelector('#menu [data-id=${n}]').click(), !!document.querySelector('#dock').firstElementChild && !document.querySelector('#oops'))`);
   await check('게시판 글쓰기', `(() => { localStorage.removeItem('school-board-demo'); document.querySelector('#menu [data-id=board]').click(); document.querySelector('.write').click(); const f = document.querySelector('.form'); const [who, title] = f.querySelectorAll('input'); who.value = '점검'; title.value = '점검 글'; f.querySelector('textarea').value = '내용'; f.requestSubmit(); const ok = document.querySelector('.board h3')?.textContent === '점검 글'; localStorage.removeItem('school-board-demo'); return ok; })()`);
+  await check('새 글 표시', `(() => { const has = () => document.querySelector('#menu [data-id=board] .badge')?.textContent; localStorage.removeItem('school-board-demo'); return Number(has()) >= 1; })()`);
   await check('밤낮·날씨 단추', `(() => { for (let i = 0; i < 3; i++) { document.querySelector('#moon').click(); document.querySelector('#sky').click(); } return !document.querySelector('#oops'); })()`);
   await wait(3000);
   if (errs.length) { bad += errs.length; console.log(errs.join('\n')); }

@@ -10,7 +10,8 @@ const SEASONS = [['spring', '봄'], ['summer', '여름'], ['autumn', '가을'], 
 const month = new Date().getMonth() + 1, real = month < 3 || month === 12 ? 3 : Math.floor((month - 3) / 3);
 const picked = SEASONS.findIndex(([k]) => k === new URLSearchParams(location.search).get('s'));
 const seasonNow = picked < 0 ? real : picked; window.SEASON = SEASONS[seasonNow][0];
-const world = makeWorld($('#c')); let now = 'home', tab = '';
+const noWorld = { tags: { main: [0, 0, 0], gym: [0, 0, 0], meal: [0, 0, 0], contract: [0, 0, 0] }, focus() {}, night() {}, weather() {}, screen: () => [-999, -999] };
+const world = window.safe('화면-01', () => makeWorld($('#c')), noWorld); let now = 'home', tab = '';
 const today = new Date();
 $('#hello').textContent = today.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
 $('#date').textContent = '우리학교 · 주번: ' + (today.getDate() % 2 ? '청팀' : '백팀');
@@ -25,7 +26,7 @@ function card(c, small, big, foot, id, href) { const e = el(href ? 'a' : 'button
 const first = (id) => byId[id]?.board?.rows?.[0]?.[1] || '새 글이 없어요';
 // ── 모두의 게시판 (시안: 이 컴퓨터에만 저장)
 const KEY = 'school-board-demo', CATS = ['전체', '자유', '질문', '건의'];
-let posts; try { posts = JSON.parse(localStorage.getItem(KEY)); } catch {}
+let posts; try { const saved = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(saved)) posts = saved.filter((p) => p && p.title && Array.isArray(p.c)); } catch {}
 posts ||= [{ id: 3, cat: '자유', title: '점심 먹고 운동장 한 바퀴 하실 분', body: '12시 40분에 운동장에서 만나요.', who: '체육쌤', day: '1.1', c: [['급식실', '저요!']] }, { id: 2, cat: '질문', title: '전보 신청서는 어디서 쓰나요?', body: '올해 처음이라 여쭤봐요.', who: '새내기', day: '12.31', c: [['행정실', '아래 "공무직 전보" 쪽지를 누르시면 돼요.']] }, { id: 1, cat: '건의', title: '2층 정수기 온수가 안 나와요', body: '확인 부탁드립니다.', who: '3학년 담임', day: '12.30', c: [] }];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(posts)); } catch {} };
 let cat = '전체', view = null, writing = false;
@@ -57,7 +58,7 @@ function boardPanel() {
 
 function dock() {
   const d = $('#dock');
-  if (now === 'board') return d.replaceChildren(boardPanel());
+  if (now === 'board') return d.replaceChildren(window.safe('게시판-01', boardPanel, el('section', 'board', '게시판을 열 수 없어요.')));
   if (now === 'home') { const g = el('div', 'cards cork'); g.append(card('c1', '교무 공지', first('teacher'), '교무실에서 보기', 'teacher'), card('c2', '급식소', first('meal'), '식단과 위생', 'meal'), card('c3', '행정실', first('admin'), '증명서·시설 수리', 'admin'), card('c4', '공무직 전보', '내 점수와 등수 보기', '전보 프로그램 열기 →', '', 'https://redcarrot1013.github.io/s4a-school/preview/transfer/')); return d.replaceChildren(g); }
   const p = byId[now].board, box = el('section', 'board'), top = el('div', 'top'), tabs = el('div', 'tabs'); if (!p.tabs.includes(tab)) tab = p.tabs[0];
   for (const t of p.tabs) { const b = el('button', t === tab ? 'on' : '', t); b.onclick = () => { tab = t; dock(); }; tabs.append(b); }
@@ -81,7 +82,7 @@ let manual = false;
 const SUN = [[6.2, 19], [5.4, 19.7], [6.4, 18.3], [7.4, 17.6]];
 const byClock = () => { if (manual) return; const d = new Date(), h = d.getHours() + d.getMinutes() / 60, [up, down] = SUN[real]; const i = Math.abs(h - up) < .67 || Math.abs(h - down) < .67 ? 1 : h > up && h < down ? 0 : 2; if (i !== time || !moon.innerHTML) setTime(i); };
 moon.onclick = () => { manual = true; setTime((time + 1) % 3); };
-byClock(); setInterval(byClock, 60000); go('home');
+window.safe('밤낮-01', byClock); setInterval(byClock, 60000); window.safe('메뉴-01', () => go('home'));
 // 계절·날씨 단추
 const WEATHER = [['clear', '맑음'], ['rain', '비'], ['snow', '눈']]; let weather = 0;
 const sky = el('button', 'pill', ''), term = el('button', 'pill', '🗓 ' + SEASONS[seasonNow][1]);
@@ -103,7 +104,7 @@ async function live() {
     if (picksWeather < 0) setWeather(name === '눈' ? 2 : name === '비' ? 1 : 0);
   } catch { now_.textContent = '김해 날씨를 못 불러왔어요'; }
 }
-live(); setInterval(live, 600000);
+window.safe('날씨-01', live); setInterval(live, 600000);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') go('home'); });
 if (location.hash === '#night') setTime(2); else if (location.hash === '#dusk') setTime(1); else if (location.hash) go(location.hash.slice(1));
 })();

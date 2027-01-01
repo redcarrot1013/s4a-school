@@ -126,6 +126,7 @@ const falling = (geo, color, n, opacity = 1) => { const m = new T.InstancedMesh(
 const hand = (w, len, color, z) => { const g = new T.BoxGeometry(w, len, .04); g.translate(0, len / 2 - .12, 0); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color, fog: false })); m.position.set(-2.5, 10.5, z); world.add(m); return m; };
 const hands = [hand(.17, .8, 0x1b2a4a, -7.2), hand(.11, 1.18, 0x1b2a4a, -7.15), hand(.04, 1.25, 0xe4574c, -7.1)];
 const tick = () => { const k = new Date(Date.now() + 9 * 3600000), s = k.getUTCSeconds(), m = k.getUTCMinutes() + s / 60, h = k.getUTCHours() % 12 + m / 60; [h / 12, m / 60, s / 60].forEach((v, i) => { hands[i].rotation.z = -v * Math.PI * 2; }); };
+let clockOk = true;
 const petals = falling(new T.BoxGeometry(.22, .06, .22), season === 'autumn' ? 0xe07a24 : 0xffb7ce, 50); petals.visible = season === 'spring' || season === 'autumn';
 const rain = falling(new T.BoxGeometry(.06, .9, .06), 0x6f93bd, 450, .65), snow = falling(new T.BoxGeometry(.2, .2, .2), 0xffffff, 450); rain.visible = snow.visible = false;
 let wet = 0, wantWet = 0;
@@ -176,7 +177,8 @@ renderer.setAnimationLoop((ms) => {
   clouds.forEach((c, i) => { c.position.x += still ? 0 : dt * (.4 + i * .1); if (c.position.x > 70) c.position.x = -70; });
   for (let i = 0; i < 50; i++) { const o = seed(i, 4, 4) * 12, v = .5 + seed(i, 4, 3), f = (o + t * v) % 12; dummy.position.set((seed(i, 4, 1) - .5) * 48 + Math.sin(t + o) * 1.2, 12 - f, (seed(i, 4, 2) - .5) * 34 + f * .3); dummy.rotation.set(t + o, t * v, 0); dummy.updateMatrix(); petals.setMatrixAt(i, dummy.matrix); } petals.instanceMatrix.needsUpdate = true;
   for (const r of runners) { const a = t * .45 + r.o, x = Math.cos(a), z = Math.sin(a); r.g.position.set(-4 + Math.sign(x) * Math.pow(Math.abs(x), .62) * 8.4, .25 + Math.abs(Math.sin(t * 7 + r.o)) * .35, 6.5 + Math.sign(z) * Math.pow(Math.abs(z), .62) * 5.4); r.g.rotation.y = Math.atan2(-Math.sin(a) * 8.4, Math.cos(a) * 5.4); }
-  tick(); renderer.render(scene, camera); api.frame?.();
+  if (clockOk) clockOk = window.safe('시계-01', () => (tick(), true), false);
+  renderer.render(scene, camera); api.frame?.();
 });
 return api;
 };

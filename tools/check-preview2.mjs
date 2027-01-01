@@ -1,6 +1,6 @@
 // 새 화면 자동 점검: node tools/check-preview2.mjs  (고친 뒤, 올리기 전에 실행. 1분쯤)
 import fs from 'fs'; import os from 'os'; import { spawn } from 'child_process'; import { pathToFileURL, fileURLToPath } from 'url';
-const page = pathToFileURL(fileURLToPath(new URL('../preview2/index.html', import.meta.url))).href;
+const page = process.argv[2] || pathToFileURL(fileURLToPath(new URL('../preview2/index.html', import.meta.url))).href;
 const br = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--no-first-run', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--remote-debugging-port=9410', '--user-data-dir=' + fs.mkdtempSync(os.tmpdir() + '/chk-'), '--window-size=1536,900', 'about:blank']);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)); let bad = 0;
 try {

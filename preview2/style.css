@@ -1,0 +1,48 @@
+@font-face{font-family:P;font-weight:400 500;src:url(fonts/PretendardGOV-Regular.subset.woff2)}@font-face{font-family:P;font-weight:600 900;src:url(fonts/PretendardGOV-Bold.subset.woff2)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+:root{--ink:#1b2a4a;--soft:#5d6b86;--blue:#2f6bff;--card:#fff}
+body{font-family:P,"Malgun Gothic",sans-serif;color:var(--ink);word-break:keep-all;background:linear-gradient(#aedcff 0,#d9efff 55%,#fff6e8 100%)}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(#0d1538,#233566 60%,#4a4f86);opacity:0;transition:opacity 1s}
+body.night::before{opacity:1}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas.point{cursor:pointer}
+#menu{position:fixed;left:16px;top:16px;bottom:16px;width:104px;background:rgba(255,255,255,.92);border-radius:28px;box-shadow:0 12px 32px rgba(40,70,130,.16);display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;overflow:auto;z-index:5}
+#menu button{width:100%;border:0;background:none;border-radius:18px;padding:11px 0 8px;font:700 15px P,sans-serif;color:var(--soft);cursor:pointer;display:grid;justify-items:center;gap:4px;transition:.2s}
+#menu svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#menu button:hover{background:#eef3ff;color:var(--blue)}#menu button[aria-current]{background:var(--blue);color:#fff;box-shadow:0 8px 18px rgba(47,107,255,.35)}
+header{position:fixed;left:148px;top:26px;pointer-events:none;transition:color .8s}h1{margin:0;font-size:38px;line-height:1.2;letter-spacing:-.5px}header p{margin:6px 0 0;color:var(--soft);font-weight:700;font-size:17px}
+.night header{color:#fff}.night header p{color:#c6d2f5}
+#moon{position:fixed;right:22px;top:22px;width:56px;height:56px;border:0;border-radius:50%;background:#fff;box-shadow:0 8px 22px rgba(40,70,130,.18);cursor:pointer;color:var(--blue);z-index:5}#moon svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2}
+.tag{position:fixed;left:0;top:0;transform:translate(-50%,-100%);border:0;background:#fff;border-radius:999px;padding:7px 15px;font:700 15px P,sans-serif;color:var(--ink);box-shadow:0 6px 16px rgba(20,40,90,.22);cursor:pointer;white-space:nowrap;transition:opacity .3s,background .2s}
+.tag::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:inherit;transform:translateX(-50%) rotate(45deg)}.tag:hover,.tag.on{background:var(--blue);color:#fff}
+#dock{position:fixed;left:148px;right:22px;bottom:18px;z-index:4}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{border:0;text-align:left;font:inherit;color:inherit;border-radius:24px;padding:18px 20px;height:150px;box-shadow:0 10px 26px rgba(40,70,130,.14);cursor:pointer;display:flex;flex-direction:column;gap:6px;text-decoration:none;transition:transform .2s}
+.card:hover{transform:translateY(-5px)}.card small{font-size:15px;font-weight:700;color:var(--soft)}.card b{font-size:21px;line-height:1.35}.card span{margin-top:auto;font-size:14px;color:var(--soft)}
+.c1{background:#e6f6da}.c2{background:#dfeeff}.c3{background:#fff0c4}.c4{background:#ffe0ea}
+.board{background:rgba(255,255,255,.97);border-radius:26px;box-shadow:0 14px 36px rgba(40,70,130,.2);padding:18px 24px;height:min(292px,40vh);display:flex;flex-direction:column;animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.board h2{margin:0;font-size:22px}.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button,.close{border:0;border-radius:999px;background:#eef2fa;padding:8px 16px;font:700 14px P,sans-serif;color:var(--soft);cursor:pointer}.tabs button.on{background:var(--ink);color:#fff}.close{margin-left:auto}
+.rows{overflow:auto;margin-top:8px}.row{display:grid;grid-template-columns:72px minmax(0,1fr) 60px;gap:10px;padding:11px 4px;border-bottom:1px solid #edf0f7;font-size:16px;align-items:center}
+.row i{font-style:normal;font-weight:700;font-size:13px;text-align:center;background:#eef3ff;color:var(--blue);border-radius:8px;padding:3px 0}.row time{color:var(--soft);font-size:14px;text-align:right}
+.app{margin:auto 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap}.app p{margin:0;font-size:17px}.app a{background:var(--blue);color:#fff;font-weight:700;text-decoration:none;border-radius:14px;padding:14px 26px}
+@media(prefers-reduced-motion:reduce){.board{animation:none}}
+
+/* 옛날 학교: 하늘, 칠판, 나무 알림판 */
+body{background:linear-gradient(#8ec7ee,#cfe8f5 30%,#f3ecd6)}
+body::after{content:"";position:fixed;inset:0;background:linear-gradient(#5b4a86,#e8865a 30%,#f7c27a);opacity:0;transition:opacity 1s;z-index:-1}body.dusk::after{opacity:1}
+header{background:#2f5d4a;color:#f4f7ee!important;border:9px solid #a5713f;border-radius:10px;padding:12px 26px;box-shadow:0 10px 24px rgba(40,50,30,.28),inset 0 0 30px rgba(0,0,0,.25)}
+header h1{font-size:30px;font-family:"Gowun Batang",P,serif}header p,.night header p{color:#dfeccf}
+.cork{background:#c79a63;border:10px solid #8a5a30;border-radius:14px;padding:20px 18px 16px;box-shadow:0 14px 30px rgba(50,30,10,.3)}
+.cork .card{position:relative;border-radius:3px;height:128px;box-shadow:2px 6px 10px rgba(60,35,10,.32);transform:rotate(-1.4deg)}.cork .card:nth-child(even){transform:rotate(1.2deg)}.cork .card:hover{transform:rotate(0) translateY(-6px)}
+.cork .card::before{content:"";position:absolute;top:-9px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#c0271b 70%);box-shadow:0 4px 5px rgba(0,0,0,.3)}
+.cork .c1{background:#fffdf2}.cork .c2{background:#eaf4ff}.cork .c3{background:#fff3c2}.cork .c4{background:#ffe6ec}
+.board{border:9px solid #8a5a30;border-radius:14px;background:#fffdf6}.board.tall{height:calc(100vh - 190px)}
+.write{border:0;border-radius:999px;background:var(--blue);color:#fff;padding:9px 18px;font:700 15px P,sans-serif;cursor:pointer}.top .write{margin-left:auto}.top .write+.close{margin-left:0}
+button.row{width:100%;border:0;border-bottom:1px solid #edf0f7;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}button.row:hover{background:#f3f6ff}
+.form,.say{display:grid;gap:10px;margin-top:8px}.say{grid-template-columns:130px minmax(0,1fr) auto}.form input,.form textarea,.form select,.say input{font:inherit;border:1px solid #c5cddd;border-radius:10px;padding:10px 12px;min-width:0}.form textarea{height:130px;resize:vertical}.form button{justify-self:start}
+.back{border:0;background:#eef2fa;border-radius:999px;padding:7px 14px;font:700 14px P,sans-serif;color:var(--soft);cursor:pointer;margin-top:8px}.meta{color:var(--soft);font-size:14px}.text{font-size:17px;white-space:pre-wrap}.reply{background:#f1f5ee;border-radius:10px;padding:9px 14px}h3{margin:12px 0 0;font-size:21px}
+
+header p.motto{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.35);font-family:"Gowun Batang",P,serif;font-size:15px;color:#ffe9a8}
+.pill{position:fixed;top:30px;height:40px;padding:0 16px;border:0;border-radius:999px;background:#fff;box-shadow:0 8px 22px rgba(40,70,130,.18);font:700 14px P,sans-serif;color:var(--ink);cursor:pointer;z-index:5}#sky{right:90px}#term{right:186px}
+body.wet{background:linear-gradient(#8f9fb0,#c3ccd4 30%,#dfe2e0)}
+header p.now{margin-top:4px;font-size:14px}.credit{position:fixed;right:24px;top:86px;font-size:11px;color:#4a5875;z-index:5;text-decoration:none}.night .credit{color:#c6d2f5}
